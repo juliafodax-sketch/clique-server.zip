@@ -578,6 +578,21 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   }
+
+  /* perfil completo do jogador (toque num jogador da sala) */
+  .profilemodal{ position:fixed; inset:0; z-index:60; display:none; place-items:center;
+    background:rgba(8,0,28,.72); padding:18px; }
+  .profilemodal.open{ display:grid; }
+  .profilemodal .sheet{ width:min(420px,100%); max-height:88vh; overflow-y:auto;
+    background:linear-gradient(160deg,rgba(88,28,180,.97),rgba(24,8,58,.98));
+    border:2px solid rgba(196,141,255,.55); border-radius:22px; padding:18px 16px 14px;
+    box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(168,85,247,.45); text-align:center; }
+  .profilemodal .sheet .bigavatar{ margin:0 auto 8px; }
+  .profilemodal h3{ margin:0; font-family:"Baloo 2",sans-serif; font-size:24px; overflow-wrap:anywhere; }
+  .profilemodal .statgrid{ text-align:left; margin-top:12px; }
+  .profilemodal .closebtn{ margin-top:14px; width:100%; }
+  .tappable{ cursor:pointer; }
+  .tappable:active{ transform:scale(.985); }
 </style>
 <script>
 /* altura visivel de verdade (barra do Safari inclusa): sem isso, no
@@ -691,7 +706,7 @@
     <div class="quickstats">
       <div class="qstat"><b id="qClicks">0</b><small>cliques</small></div>
       <div class="qstat"><b id="qGens">0</b><small>geradores</small></div>
-      <div class="qstat"><b id="qUps">0/240</b><small>upgrades</small></div>
+      <div class="qstat"><b id="qUps">0/440</b><small>upgrades</small></div>
     </div>
   </main>
 
@@ -709,7 +724,7 @@
   <!-- UPGRADES -->
   <section class="panel" id="panel-ups">
     <div class="panelhead">
-      <div><h2>Upgrades</h2><p id="upsCount">0 de 180 comprados</p></div>
+      <div><h2>Upgrades</h2><p id="upsCount">0 de 355 comprados</p></div>
     </div>
     <div class="filters" id="upsFilters">
       <button data-filter="avail" class="on">Disponíveis</button>
@@ -801,7 +816,7 @@
 
   <!-- MAIS -->
   <section class="panel" id="panel-more">
-    <div class="panelhead"><div><h2>Seu perfil</h2><p>Seu perfil, prestígio, mundos e save</p></div></div>
+    <div class="panelhead"><div><h2>Seu perfil</h2><p>Seu perfil, prestígio, mundos e save • versão 9.0</p></div></div>
     <div class="scroll">
       <div class="profilecard">
         <div class="bigavatar" id="myAvatar">J</div>
@@ -814,7 +829,7 @@
           <div class="statbox"><b id="pfFinish">ainda não zerou</b><small>tempo pra zerar</small></div>
           <div class="statbox"><b id="pfPrestige">0</b><small>prestígios</small></div>
           <div class="statbox"><b id="pfStage">Etapa 1</b><small>etapa atual</small></div>
-          <div class="statbox"><b id="pfCatches">0</b><small>pego no autoclick</small></div>
+          <div class="statbox hiddenbox" id="pfCatchesBox"><b id="pfCatches">0</b><small>pego no autoclick</small></div>
         </div>
         <p style="margin:11px 0 0;font-weight:800;color:var(--muted);font-size:13px" id="partnerLine">Jogando em trio, teus parceiros veem este perfil e você vê o deles.</p>
       </div>
@@ -842,7 +857,7 @@
           <div class="statbox"><b id="stEvents">0</b><small>eventos pegos</small></div>
           <div class="statbox"><b id="stTime">0:00</b><small>tempo de jogo</small></div>
           <div class="statbox"><b id="stGens">0</b><small>geradores</small></div>
-          <div class="statbox"><b id="stUps">0/240</b><small>upgrades</small></div>
+          <div class="statbox"><b id="stUps">0/440</b><small>upgrades</small></div>
         </div>
       </div>
       <div class="section">
@@ -855,11 +870,10 @@
         <ul>
           <li>Toque no planeta para ganhar dinheiro. Clique rápido para montar combo e torça pelo clique crítico dourado.</li>
           <li>Compre geradores na loja: eles ganham dinheiro sozinhos, até com você só olhando.</li>
-          <li>São 240 upgrades no total: 60 geradores e 180 melhorias de clique, produção e geradores.</li>
+          <li>São 440 upgrades no total: 85 geradores e 355 melhorias de clique, produção e geradores.</li>
           <li>Conforme o ganho total sobe, você passa de vila para cidade, país, continente, Terra, Lua, galáxias, multiverso e além: 100 etapas.</li>
           <li>Zerou ou travou? Faz <b>prestígio</b>: zera tudo e recomeça com bônus permanente das estrelas, cada vez mais forte.</li>
           <li>O dinheiro não tem teto: ele continua subindo para sempre, com todos os zeros na tela.</li>
-          <li>Autoclick não vale: ritmo de robô é detectado, os cliques param de contar e fica a marquinha no perfil pra sala ver.</li>
         </ul>
       </div>
       <div class="section">
@@ -906,6 +920,9 @@
     <button data-panel="more"><svg class="ic"><use href="#i-user"/></svg>Perfil</button>
   </nav>
 
+    <div class="profilemodal" id="profileModal" role="dialog" aria-modal="true" aria-label="Perfil do jogador">
+    <div class="sheet" id="profileSheet"></div>
+  </div>
   <button id="eventOrb" aria-label="Evento! Toque para pegar o prêmio">
     <svg class="ic"><use href="#i-star"/></svg>
     <span class="evlabel">EVENTO! Toque!</span>
@@ -1096,7 +1113,7 @@ function currentHue(){
   return w.id === "auto" ? stageHue(S.stage) : w.hue;
 }
 
-/* ================= geradores (60) ================= */
+/* ================= geradores (85) ================= */
 const GEN_NAMES = [
   "Barraquinha de Limonada","Mercadinho da Esquina","Loja de Bairro","Padaria Estrelada","Oficina Turbo",
   "Shopping Roxo","Fábrica de Moedas","Banco da Cidade","Porto de Cargas","Aeroporto Neon",
@@ -1109,49 +1126,74 @@ const GEN_NAMES = [
   "Fábrica de Estrelas","Cidade de Cristal","Templo do Cosmos","Máquina do Tempo","Gerador de Dimensões",
   "Portal do Multiverso","Forja de Galáxias","Coletor de Supernovas","Banco do Infinito","Fábrica de Universos",
   "Trono Cósmico","Coração de Quasar","Rio de Ouro Cósmico","Semente do Big Bang","Árvore de Galáxias",
-  "Oceano de Diamantes Roxos","Motor da Realidade","Fábrica de Infinitos","Guardião da Moeda","Máquina do Universo Infinito"
+  "Oceano de Diamantes Roxos","Motor da Realidade","Fábrica de Infinitos","Guardião da Moeda","Máquina do Universo Infinito",
+  "Coletor de Quasares","Forja de Supernovas","Banco de Antimatéria","Frota do Vazio","Templo do Horizonte",
+  "Motor de Singularidade","Cidade Além do Tempo","Mina de Luz Roxa","Portal de Mil Mundos","Coração de Galáxia Viva",
+  "Fábrica de Big Bangs","Trono de Matéria Escura","Oceano de Antimatéria","Relógio do Infinito","Jardim de Universos",
+  "Forja da Realidade","Banco de Dimensões","Coletor de Eternidade","Motor do Primeiro Clique","Palácio do Multiverso",
+  "Semente de Mil Universos","Coração do Nada","Fábrica de Realidades","Trono Além do Infinito","Máquina do Clique Eterno"
 ];
 const GEN_ICONS = ["shop","shop","shop","star","bolt","shop","factory","bank","box","rocket",
   "gem","globe","sun","sat","star","star","crown","star","factory","bolt",
   "sat","rocket","sat","moon","gem","planet","factory","rocket","planet","planet",
   "planet","bolt","portal","sun","galaxy","planet","bank","rocket","portal","gem",
   "star","gem","galaxy","timer","portal","portal","galaxy","bolt","bank","galaxy",
-  "crown","star","coin","bolt","galaxy","gem","gear","galaxy","coin","galaxy"];
+  "crown","star","coin","bolt","galaxy","gem","gear","galaxy","coin","galaxy",
+  "galaxy","bolt","bank","rocket","crown","gear","planet","gem","portal","galaxy",
+  "bolt","crown","globe","timer","galaxy","factory","bank","star","tap","crown",
+  "bolt","portal","factory","crown","galaxy"];
 const GENS = GEN_NAMES.map((name, i) => ({
   name, icon: GEN_ICONS[i], hue: (262 + i * 11) % 360,
-  costLog: 1 + i * Math.log10(8),          /* primeiro custa R$ 10 */
+  /* os 25 novos sao de fim de jogo: preco na casa do imperio grande,
+     pra cada um ser uma conquista e nao um clique a mais */
+  costLog: i < 60 ? 1 + i * Math.log10(8) : 59.2 + (i - 60) * Math.log10(7.6),
   prodLog: i * Math.log10(7.6)             /* primeiro rende R$ 1/s */
 }));
 const COST_GROWTH = 1.15;
 
-/* ================= upgrades de compra única (180) ================= */
+/* ================= upgrades de compra única (355) ================= */
 const UPGRADES = [];
 GENS.forEach((g, i) => {
   UPGRADES.push({ id:"g"+i+"a", kind:"gen", gen:i, need:10, mult:2, icon:g.icon, hue:g.hue,
     name:g.name + " Turbo", desc:"Produção de " + g.name + " x2", costLog:g.costLog + Math.log10(20) });
   UPGRADES.push({ id:"g"+i+"b", kind:"gen", gen:i, need:25, mult:3, icon:g.icon, hue:g.hue,
     name:g.name + " Lendário", desc:"Produção de " + g.name + " x3", costLog:g.costLog + Math.log10(250) });
+  UPGRADES.push({ id:"g"+i+"c", kind:"gen", gen:i, need:50, mult:4, icon:g.icon, hue:g.hue,
+    name:g.name + " Supremo", desc:"Produção de " + g.name + " x4", costLog:g.costLog + Math.log10(200000) });
 });
 const CLICK_NAMES = ["Dedo Treinado","Dedo de Ouro","Clique Turbo","Mão Relâmpago","Toque de Midas","Clique Sônico",
   "Dedo Galáctico","Toque Quântico","Clique de Cristal","Mão de Nebulosa","Dedo do Cometa","Toque Solar",
   "Clique Gravitacional","Mão de Antimatéria","Dedo Dimensional","Toque do Quasar","Clique Infinito","Mão do Multiverso",
   "Dedo do Big Bang","Toque Eterno","Clique Supremo","Mão Celestial","Dedo do Cosmos","Toque Divino",
-  "Clique Absoluto","Mão do Infinito","Dedo da Realidade","Toque Final","Clique Lendário","Dedo do Trono"];
+  "Clique Absoluto","Mão do Infinito","Dedo da Realidade","Toque Final","Clique Lendário","Dedo do Trono",
+  "Dedo Além do Trono","Toque de Singularidade","Clique de Antimatéria Pura","Mão do Horizonte","Dedo de Mil Mundos",
+  "Toque do Vazio","Clique da Eternidade","Mão de Galáxia Viva","Dedo do Primeiro Clique","Toque Além do Tempo",
+  "Clique de Mil Universos","Mão da Realidade","Dedo do Nada","Toque de Luz Roxa","Clique do Multiverso Vivo",
+  "Mão Além do Infinito","Dedo da Origem","Toque do Clique Eterno","Clique Absoluto Supremo","Mão do Criador de Mundos"];
 CLICK_NAMES.forEach((name, i) => {
-  UPGRADES.push({ id:"c"+i, kind:"click", needClicks:40 + i * 70, mult:2, icon:"tap", hue:(45 + i * 9) % 360,
-    name, desc:"Valor do clique x2", costLog:2 + i * 0.95 });
+  UPGRADES.push({ id:"c"+i, kind:"click",
+    needClicks: i < 30 ? 40 + i * 70 : 3000 + (i - 30) * 1200,
+    mult:2, icon:"tap", hue:(45 + i * 9) % 360,
+    name, desc:"Valor do clique x2",
+    costLog: i < 30 ? 2 + i * 0.95 : 59 + (i - 30) * 1.0 });
 });
 const GLOBAL_NAMES = ["Propaganda na TV","Marca Famosa","Equipe de Ouro","Robôs Ajudantes","Inteligência Artificial",
   "Rede de Satélites","Energia Roxa","Cristais de Poder","Portal de Entregas","Frota Automática",
   "Mente Coletiva","Energia da Nebulosa","Motor Quântico","Rede Galáctica","Coração de Estrela",
   "Matéria Escura Pura","Tempo Acelerado","Gravidade Invertida","Dimensão Extra","Realidade Editável",
   "Lei do Lucro","Física do Dinheiro","Universo Parceiro","Multiverso Parceiro","Infinito Domado",
-  "Eternidade Produtiva","Coração do Cosmos","Trono da Produção","Motor do Tudo","Bênção do Infinito"];
+  "Eternidade Produtiva","Coração do Cosmos","Trono da Produção","Motor do Tudo","Bênção do Infinito",
+  "Rede de Quasares","Energia de Singularidade","Frota do Horizonte","Mente de Galáxia","Tempo Dobrado",
+  "Gravidade do Vazio","Dimensão Dourada","Realidade Roxa","Lei do Infinito","Física do Clique",
+  "Universo Gêmeo","Multiverso Vivo","Eternidade Roxa","Coração de Antimatéria","Trono da Eternidade",
+  "Motor de Mil Mundos","Bênção do Vazio","Rede Além do Tempo","Energia da Origem","Coração do Clique Eterno"];
 GLOBAL_NAMES.forEach((name, i) => {
-  UPGRADES.push({ id:"u"+i, kind:"global", mult:1.3, icon:"bolt", hue:(190 + i * 8) % 360,
-    name, desc:"Produção de tudo x1,3", costLog:4.7 + i * 1.15 });
+  const mult = i < 30 ? 1.3 : 1.2;
+  UPGRADES.push({ id:"u"+i, kind:"global", mult, icon:"bolt", hue:(190 + i * 8) % 360,
+    name, desc:"Produção de tudo x" + String(mult).replace(".", ","),
+    costLog: i < 30 ? 4.7 + i * 1.15 : 60 + (i - 30) * 1.1 });
 });
-const TOTAL_UPGRADES = GENS.length + UPGRADES.length; /* 60 + 180 = 240 */
+const TOTAL_UPGRADES = GENS.length + UPGRADES.length; /* 85 + 355 = 440 */
 
 /* ================= eventos (8 tipos, 1 por minuto) ================= */
 const EVENTS = [
@@ -1182,6 +1224,7 @@ let roomProfiles = new Map();
 let S = freshState();
 let buyQty = 1;                 /* 1, 10, 100 ou "max" */
 let upsFilter = "avail";
+let upsShowLimit = 70;
 let combo = 0, lastClickAt = 0;
 let boostProd = { mult: 1, until: 0 }, boostClick = { mult: 1, until: 0 };
 let nextEventAt = Date.now() + 60000;
@@ -1225,12 +1268,14 @@ function genMult(i){
   let m = 1;
   if (S.bought["g"+i+"a"]) m *= 2;
   if (S.bought["g"+i+"b"]) m *= 3;
+  if (S.bought["g"+i+"c"]) m *= 4;
   return m;
 }
 function globalMult(){
-  let n = 0;
-  for (let i = 0; i < GLOBAL_NAMES.length; i++) if (S.bought["u"+i]) n++;
-  return Math.pow(1.3, n);
+  let m = 1;
+  for (let i = 0; i < GLOBAL_NAMES.length; i++)
+    if (S.bought["u"+i]) m *= i < 30 ? 1.3 : 1.2;
+  return m;
 }
 function clickUpCount(){
   let n = 0;
@@ -1490,33 +1535,63 @@ $("qualitySeg").addEventListener("click", e => {
     : qualityMode === "high" ? "Top de linha: efeito máximo." : "Leve: máximo desempenho.");
 });
 
-/* ================= anti-autoclick =================
-   Dedo humano clica rápido, mas irregular, com variação e pausinha.
-   Autoclick clica perfeitinho, no mesmo intervalo, sem falhar.
-   Só pega ritmo sustentado acima do humano E regular demais,
-   pra nunca punir quem clica rápido na mão, nem com vários dedos. */
-let ownClickTimes = [], blockUntil = 0;
-let guestAnti = new Map();   /* id do convidado -> { times, blockUntil, catchesSeen } */
-function looksLikeAutoclick(times, now){
-  while (times.length && now - times[0] > 3500) times.shift();
-  if (times.length < 70) return false;
-  const last = times.slice(-70);
-  const span = last[last.length - 1] - last[0];
-  if (span > 3200) return false;              /* menos de ~22 cliques/s sustentados: humano */
-  const intervals = [];
-  for (let i = 1; i < last.length; i++) intervals.push(last[i] - last[i - 1]);
-  const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-  const variance = intervals.reduce((a, b) => a + (b - mean) * (b - mean), 0) / intervals.length;
-  const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;   /* variação do ritmo */
-  const sorted = intervals.slice().sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  const sameBeat = intervals.filter(v => Math.abs(v - median) <= 3).length / intervals.length;
-  const inThreeSec = times.filter(t => now - t <= 3000).length;
-  if (mean < 45 && cv < 0.20) return true;                 /* rápido e perfeitinho */
-  if (mean < 50 && sameBeat > 0.75) return true;           /* mesmo intervalo quase sempre */
-  if (inThreeSec >= 115 && cv < 0.35) return true;         /* velocidade impossível na mão */
+let ownClickStream = [], blockUntil = 0;
+let guestAnti = new Map();
+
+function robotRhythm(stream, now){
+  while (stream.length && now - stream[0].t > 12000) stream.shift();
+  const n = stream.length;
+  if (n < 14) return false;
+  function stats(arr){
+    const gaps=[]; for(let i=1;i<arr.length;i++) gaps.push(arr[i].t-arr[i-1].t);
+    const mean=gaps.reduce((a,b)=>a+b,0)/gaps.length;
+    if(mean<=0) return null;
+    const sd=Math.sqrt(gaps.reduce((a,g)=>a+(g-mean)*(g-mean),0)/gaps.length);
+    const sorted=gaps.slice().sort((a,b)=>a-b);
+    const median=sorted[Math.floor(sorted.length/2)];
+    const sameBeat=gaps.filter(g=>Math.abs(g-median)<=3).length/gaps.length;
+    const span=arr[arr.length-1].t-arr[0].t;
+    return {gaps,mean,cv:sd/mean,median,sameBeat,span,rate:span>0?(arr.length-1)/(span/1000):999};
+  }
+  function posStats(arr){
+    const pts=arr.filter(p=>p.x!=null&&p.y!=null);
+    if(pts.length<Math.max(10,arr.length*0.8)) return null;
+    const mx=pts.reduce((a,p)=>a+p.x,0)/pts.length, my=pts.reduce((a,p)=>a+p.y,0)/pts.length;
+    const sx=Math.sqrt(pts.reduce((a,p)=>a+(p.x-mx)*(p.x-mx),0)/pts.length);
+    const sy=Math.sqrt(pts.reduce((a,p)=>a+(p.y-my)*(p.y-my),0)/pts.length);
+    const far=pts.filter(p=>Math.hypot(p.x-mx,p.y-my)>25).length/pts.length;
+    const cells={};
+    pts.forEach(p=>{const k=Math.round(p.x/3)+','+Math.round(p.y/3);cells[k]=(cells[k]||0)+1;});
+    const top3=Object.values(cells).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0)/pts.length;
+    return {sx,sy,spread:Math.max(sx,sy),far,top3,count:pts.length};
+  }
+  const windows=[
+    {ms:1200,min:13},{ms:3000,min:24},{ms:6000,min:42},{ms:12000,min:70}
+  ];
+  for(const w of windows){
+    const arr=stream.filter(p=>now-p.t<=w.ms);
+    if(arr.length<w.min) continue;
+    const s=stats(arr); if(!s) continue;
+    const pos=posStats(arr);
+    const multiFinger = pos && pos.far>0.25 && pos.top3<0.92;
+    if(s.span>=1800 && s.rate>=24 && s.cv<0.45) return true;
+    if(multiFinger) continue;
+    if(pos && pos.spread>=3.2 && pos.top3<0.9){
+      if(s.span>=2200 && s.rate>=9 && s.cv<0.07) return true;
+      continue;
+    }
+    if(s.span>=2200 && s.rate>=9 && s.cv<0.12) return true;
+    if(s.span>=5000 && s.rate>=7.5 && s.cv<0.14) return true;
+    if(s.span>=9000 && s.rate>=7 && s.cv<0.15) return true;
+    if(arr.length>=22 && s.rate>=8 && s.sameBeat>=0.75 && s.cv<0.22) return true;
+    if(w.ms===1200 && s.rate>=12 && s.cv<0.10 && (!pos || pos.spread<3.2)) return true;
+    if(pos && arr.length>=20 && s.rate>=8 && pos.spread<2.5 && s.cv<0.45) return true;
+    if(pos && arr.length>=26 && s.rate>=7.5 && pos.spread<2.9 && s.cv<0.18) return true;
+    if(pos && arr.length>=26 && s.rate>=9 && pos.top3>=0.90 && s.cv<0.18) return true;
+  }
   return false;
 }
+
 function showAntiBanner(){
   const left = Math.max(0, Math.ceil((blockUntil - Date.now()) / 1000));
   $("antiText").textContent = "Teus cliques pararam de contar por " + left + "s. Joga na mão igual homem.";
@@ -1530,8 +1605,8 @@ function hideAntiBanner(){
 function triggerCatch(seconds){
   P.catches++;
   combo = 0; updateCombo();
-  ownClickTimes = [];
-  blockUntil = Date.now() + (seconds || (P.catches >= 2 ? 60 : 15)) * 1000;
+  ownClickStream = [];
+  blockUntil = Date.now() + (seconds || (P.catches >= 3 ? 180 : P.catches >= 2 ? 60 : 15)) * 1000;
   showAntiBanner();
   if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 200]);
   beep(196, 0.35, "sawtooth", 0.14); beep(147, 0.45, "sawtooth", 0.14, 0.18);
@@ -1542,11 +1617,12 @@ function triggerCatch(seconds){
     sendProfile();
   }
 }
-function registerOwnClick(){
+function registerOwnClick(x, y){
   const now = Date.now();
   if (now < blockUntil){ showAntiBanner(); return false; }
-  ownClickTimes.push(now);
-  if (looksLikeAutoclick(ownClickTimes, now)){ triggerCatch(); return false; }
+  ownClickStream.push({ t: now, x: x != null ? x : null, y: y != null ? y : null });
+  if (ownClickStream.length > 420) ownClickStream.splice(0, ownClickStream.length - 420);
+  if (robotRhythm(ownClickStream, now)){ triggerCatch(); return false; }
   return true;
 }
 
@@ -1565,7 +1641,7 @@ function applyClickGain(fromPartner){
   return { gain, crit };
 }
 function doClick(clientX, clientY){
-  if (!registerOwnClick()) return;
+  if (!registerOwnClick(clientX, clientY)) return;
   P.clicksTotal++;
   const rect = orbZone.getBoundingClientRect();
   const orbRect = orb.getBoundingClientRect();
@@ -1577,7 +1653,9 @@ function doClick(clientX, clientY){
   if (duoConnected && duoRole === "guest"){
     /* quem entra manda o clique pra sala; o dinheiro volta na sincronização.
        O efeito sai na hora, sem esperar a resposta, pra não dar atraso. */
-    sendDuo({ t: "click", dx: dxRatio });
+    const pyRatio = orbRect.height ? Math.max(-1, Math.min(1,
+      ((clientY != null ? clientY : orbRect.top + orbRect.height / 2) - (orbRect.top + orbRect.height / 2)) / (orbRect.height / 2))) : 0;
+    sendDuo({ t: "click", dx: dxRatio, px: dxRatio, py: pyRatio });
     combo = (Date.now() - lastClickAt < 900) ? combo + 1 : 1;
     lastClickAt = Date.now(); updateCombo();
     const predicted = bnMulNum(cachedClick, 1 + Math.min(combo, 100) / 100);
@@ -1735,19 +1813,25 @@ function refreshGenList(){
   const gm = globalMult();
   GENS.forEach((g, i) => {
     const row = genRows[i];
+    if (!row) return;
     const qty = buyQty === "max" ? Math.max(1, maxAffordable(i)) : buyQty;
     const costLog = genCostLog(i, qty);
     const can = balLog >= costLog;
-    row.owned.textContent = fmtInt(S.owned[i]);
-    row.owned.style.display = S.owned[i] ? "grid" : "none";
     const perSec = bnFromLog(g.prodLog + Math.log10(genMult(i) * gm));
-    row.prod.innerHTML = S.owned[i]
+    const prodHtml = S.owned[i]
       ? "cada um <b>" + fmtShort(perSec) + "/s</b> • juntos <b>" + fmtShort(bnMulNum(perSec, S.owned[i])) + "/s</b>"
       : "rende <b>" + fmtShort(perSec) + "/s</b> para sempre";
-    row.label.textContent = "Comprar x" + fmtInt(qty);
-    row.cost.textContent = fmtShort(bnFromLog(costLog));
-    row.btn.disabled = !can;
-    row.card.classList.toggle("locked", !can && S.owned[i] === 0);
+    const cache = row._c || (row._c = {});
+    const ownedTxt = fmtInt(S.owned[i]);
+    if (cache.owned !== ownedTxt){ cache.owned = ownedTxt; row.owned.textContent = ownedTxt;
+      row.owned.style.display = S.owned[i] ? "grid" : "none"; }
+    if (cache.prod !== prodHtml){ cache.prod = prodHtml; row.prod.innerHTML = prodHtml; }
+    const labelTxt = "Comprar x" + fmtInt(qty);
+    if (cache.label !== labelTxt){ cache.label = labelTxt; row.label.textContent = labelTxt; }
+    const costTxt = fmtShort(bnFromLog(costLog));
+    if (cache.cost !== costTxt){ cache.cost = costTxt; row.cost.textContent = costTxt; }
+    if (cache.can !== can){ cache.can = can; row.btn.disabled = !can;
+      row.card.classList.toggle("locked", !can && S.owned[i] === 0); }
   });
 }
 function buyGen(i, remoteQty, fromPartner){
@@ -1800,6 +1884,8 @@ function renderUpgrades(){
   if (upsFilter === "avail") items = items.filter(u => !S.bought[u.id] && upgradeUnlocked(u));
   if (upsFilter === "done") items = items.filter(u => S.bought[u.id]);
   items.sort((a, b) => (S.bought[a.id] ? 1 : 0) - (S.bought[b.id] ? 1 : 0) || a.costLog - b.costLog);
+  const totalItems = items.length;
+  items = items.slice(0, upsShowLimit);
   list.innerHTML = "";
   if (!items.length){
     list.innerHTML = '<div class="empty"><svg class="ic"><use href="#i-bolt"/></svg><br>' +
@@ -1825,6 +1911,14 @@ function renderUpgrades(){
     if (!bought) btn.addEventListener("click", () => buyUpgrade(u));
     list.appendChild(card);
   });
+  if (totalItems > items.length){
+    const more = document.createElement("button");
+    more.className = "bigbtn";
+    more.style.width = "100%";
+    more.textContent = "Mostrar mais upgrades (" + items.length + " de " + totalItems + ")";
+    more.addEventListener("click", () => { upsShowLimit += 70; renderUpgrades(); });
+    list.appendChild(more);
+  }
 }
 function refreshUpgradeButtons(){
   const balLog = bnLog(S.money);
@@ -1863,6 +1957,7 @@ $("upsFilters").addEventListener("click", e => {
   const btn = e.target.closest("button[data-filter]");
   if (!btn) return;
   upsFilter = btn.dataset.filter;
+  upsShowLimit = 70;
   document.querySelectorAll("#upsFilters button").forEach(b => b.classList.toggle("on", b === btn));
   renderUpgrades();
 });
@@ -2007,7 +2102,7 @@ function serializeState(){
   };
 }
 function deserializeState(data){
-  if (!data || !Array.isArray(data.owned) || data.owned.length !== GENS.length) return false;
+  if (!data || !Array.isArray(data.owned) || !data.owned.length) return false;
   const prevStage = S.stage;
   S = freshState();
   S.money = bnNorm(data.money[0], data.money[1]);
@@ -2015,7 +2110,7 @@ function deserializeState(data){
   S.clicks = Math.max(0, data.clicks | 0);
   S.eventsCaught = Math.max(0, data.events | 0);
   S.playTime = Math.max(0, +data.time || 0);
-  S.owned = data.owned.map(n => Math.max(0, Math.min(1000000, n | 0)));
+  S.owned = GENS.map((g, i) => Math.max(0, Math.min(1000000, data.owned[i] | 0)));
   (data.bought || []).forEach(id => { if (UPGRADES.some(u => u.id === id)) S.bought[id] = true; });
   S.stage = Math.max(0, Math.min(STAGES.length - 1, data.stage | 0));
   S.prestige = Math.max(0, data.prestige | 0);
@@ -2242,11 +2337,12 @@ function handleDuoMessage(raw, meta){
   if (!msg || typeof msg.t !== "string") return;
   if (!meta) meta = { from: duoRole === "host" ? "guest" : "host", id: null };
   const key = senderKey(meta);
-  if (msg.t === "profile" && msg.p){
+  if (msg.t === "profile" && (msg.p || msg.profile)){
     /* perfil vale de qualquer um da sala, guardado por remetente */
-    roomProfiles.set(key, { p: msg.p, role: meta.from });
+    roomProfiles.set(key, { p: msg.p || msg.profile, role: meta.from });
     partnerProfile = roomProfiles.values().next().value.p;
     refreshProfile();
+    if (openProfileKey === key) renderOpenProfile();
     return;
   }
   if (msg.t === "profile-req"){ sendProfile(); return; }
@@ -2281,16 +2377,19 @@ function handleDuoMessage(raw, meta){
         const nowMs = Date.now();
         let anti = guestAnti.get(key);
         if (!anti){
-          anti = { times: [], blockUntil: 0, catchesSeen: 0 };
+          anti = { stream: [], blockUntil: 0, catchesSeen: 0 };
           guestAnti.set(key, anti);
         }
         if (nowMs < anti.blockUntil) return;
-        anti.times.push(nowMs);
-        if (looksLikeAutoclick(anti.times, nowMs)){
+        anti.stream.push({ t: nowMs,
+          x: typeof msg.px === "number" ? msg.px * 160 : null,
+          y: typeof msg.py === "number" ? msg.py * 160 : null });
+        if (anti.stream.length > 420) anti.stream.splice(0, anti.stream.length - 420);
+        if (robotRhythm(anti.stream, nowMs)){
           anti.catchesSeen++;
-          const secs = anti.catchesSeen >= 2 ? 60 : 15;
+          const secs = anti.catchesSeen >= 3 ? 180 : anti.catchesSeen >= 2 ? 60 : 15;
           anti.blockUntil = nowMs + secs * 1000;
-          anti.times = [];
+          anti.stream = [];
           combo = 0; updateCombo();
           sendDuo({ t: "caughtBlock", seconds: secs,
                     target: meta.id != null ? meta.id : key, name: lastActorName });
@@ -2371,18 +2470,67 @@ function profileTitle(stage, prestige){
 }
 function myProfile(){
   return {
-    name: P.name, clicks: Math.max(P.clicksTotal, duoRole === "guest" ? 0 : S.clicks),
-    time: Math.floor(P.playTime), finish: P.bestFinish || S.finishTime || 0,
+    name: P.name, icon: "user", hue: 275,
+    clicks: Math.max(P.clicksTotal, duoRole === "guest" ? 0 : S.clicks),
+    time: Math.floor(P.playTime), playTime: Math.floor(P.playTime),
+    finish: P.bestFinish || S.finishTime || 0,
+    finishTime: P.bestFinish || S.finishTime || 0,
+    finish100: P.bestFinish || S.finishTime || 0,
     prestige: S.prestige, stars: S.stars, stage: S.stage,
-    stageName: STAGES[S.stage][0], catches: P.catches, world: S.world
+    stageName: STAGES[S.stage][0], catches: P.catches, world: S.world,
+    earnedLog: bnLog(S.lifetime)
   };
 }
 function sendProfile(){
-  if (duoConnected || duoRole === "host") sendDuo({ t: "profile", p: myProfile() });
+  if (duoConnected || duoRole === "host"){
+    const pp = myProfile();
+    sendDuo({ t: "profile", p: pp, profile: pp });
+  }
 }
-function playerCardHTML(pp, roleLabel){
+function normProfile(pp){
+  pp = pp || {};
+  return { name: pp.name || "Parceiro",
+    clicks: pp.clicks || 0,
+    time: pp.time != null ? pp.time : (pp.playTime || 0),
+    finish: pp.finish || pp.finish100 || pp.finishTime || 0,
+    prestige: pp.prestige || 0, stars: pp.stars || 0,
+    stage: Math.max(0, Math.min(STAGES.length - 1, pp.stage | 0)),
+    stageName: pp.stageName || STAGES[Math.max(0, Math.min(STAGES.length - 1, pp.stage | 0))][0],
+    catches: pp.catches || 0 };
+}
+let openProfileKey = null;
+function renderOpenProfile(){
+  if (!openProfileKey) return;
+  let pp, role;
+  if (openProfileKey === "me"){ pp = myProfile(); role = duoRole === "host" ? "Você • criou a sala" : "Você"; }
+  else {
+    const e = roomProfiles.get(openProfileKey);
+    if (!e){ closePlayerProfile(); return; }
+    pp = normProfile(e.p); role = e.role === "host" ? "Criou a sala" : "Convidado";
+  }
+  $("profileSheet").innerHTML = playerCardHTML(pp, role) +
+    '<button class="bigbtn closebtn" id="profileCloseBtn">Fechar</button>';
+  $("profileCloseBtn").addEventListener("click", closePlayerProfile);
+}
+function openPlayerProfile(key){
+  openProfileKey = key;
+  $("profileModal").classList.add("open");
+  renderOpenProfile();
+  if (key !== "me" && duoConnected) sendDuo({ t: "profile-req" });
+}
+function closePlayerProfile(){
+  openProfileKey = null;
+  $("profileModal").classList.remove("open");
+}
+$("profileModal").addEventListener("click", e => {
+  if (e.target === $("profileModal")) closePlayerProfile();
+});
+$("myAvatar").classList.add("tappable");
+$("myAvatar").addEventListener("click", () => openPlayerProfile("me"));
+function playerCardHTML(pp, roleLabel, key){
+  pp = normProfile(pp);
   const name = String(pp.name || "Parceiro");
-  return '<div class="profilecard compact">' +
+  return '<div class="profilecard compact' + (key ? ' tappable" data-pkey="' + escHtml(key) : "") + '">' +
     '<div class="bigavatar partner">' + escHtml((name.trim()[0] || "?").toUpperCase()) + "</div>" +
     '<div style="font-family:\'Baloo 2\',sans-serif;font-size:21px;font-weight:800">' + escHtml(name) + "</div>" +
     '<span class="playerrole">' + escHtml(roleLabel) + "</span>" +
@@ -2395,7 +2543,8 @@ function playerCardHTML(pp, roleLabel){
     '<div class="statbox"><b>' + fmtInt(pp.prestige || 0) +
       (pp.stars ? " (" + fmtInt(pp.stars) + " estrelas)" : "") + '</b><small>prestígios</small></div>' +
     '<div class="statbox"><b>Etapa ' + ((pp.stage | 0) + 1) + " • " + escHtml(pp.stageName || "") + '</b><small>etapa</small></div>' +
-    '<div class="statbox"><b>' + fmtInt(pp.catches || 0) + '</b><small>pego no autoclick</small></div>' +
+    ((pp.catches | 0) > 0
+      ? '<div class="statbox"><b>' + fmtInt(pp.catches) + '</b><small>pego no autoclick</small></div>' : "") +
     "</div></div>";
 }
 function renderPlayersList(mine){
@@ -2403,22 +2552,25 @@ function renderPlayersList(mine){
   if (!list) return;
   if (!duoConnected){ list.innerHTML = ""; return; }
   let h = playerCardHTML(mine,
-    duoRole === "host" ? "Você • criou a sala" : "Você • convidado");
-  const entries = Array.from(roomProfiles.values())
-    .sort((a, b) => (a.role === "host" ? 0 : 1) - (b.role === "host" ? 0 : 1));
-  for (const e of entries)
-    h += playerCardHTML(e.p, e.role === "host" ? "Criou a sala" : "Convidado");
+    duoRole === "host" ? "Você • criou a sala" : "Você • convidado", "me");
+  const entries = Array.from(roomProfiles.entries())
+    .sort((a, b) => (a[1].role === "host" ? 0 : 1) - (b[1].role === "host" ? 0 : 1));
+  for (const [k, e] of entries)
+    h += playerCardHTML(e.p, e.role === "host" ? "Criou a sala" : "Convidado", k);
   if (!entries.length)
     h += '<div class="empty">Esperando os perfis dos parceiros chegarem...</div>';
   list.innerHTML = h;
 }
+$("playersList").addEventListener("click", e => {
+  const card = e.target.closest("[data-pkey]");
+  if (card) openPlayerProfile(card.dataset.pkey);
+});
 function badgesHTML(catches, prestige, finish){
   let h = "";
   if (prestige > 0) h += '<span class="badgechip gold">Prestígio ' + prestige + "</span>";
   if (finish > 0) h += '<span class="badgechip gold">Zerou em ' + fmtDuration(finish) + "</span>";
-  h += catches > 0
-    ? '<span class="badgechip bad">Pego no autoclick x' + catches + "</span>"
-    : '<span class="badgechip good">Joga na mão, sem autoclick</span>';
+  if (catches > 0)
+    h += '<span class="badgechip bad">Pego no autoclick x' + catches + "</span>";
   return h;
 }
 function refreshProfile(){
@@ -2433,6 +2585,7 @@ function refreshProfile(){
   $("pfPrestige").textContent = fmtInt(mine.prestige) + (S.stars ? " (" + fmtInt(S.stars) + " estrelas)" : "");
   $("pfStage").textContent = "Etapa " + (mine.stage + 1) + " • " + mine.stageName;
   $("pfCatches").textContent = fmtInt(mine.catches);
+  $("pfCatchesBox").classList.toggle("hiddenbox", mine.catches <= 0);
   $("partnerLine").textContent = duoConnected
     ? "Trio ativo com " + playerCount + " de " + ROOM_CAPACITY +
       " jogadores: teus parceiros veem este perfil e você vê o deles na aba Trio."
@@ -2468,6 +2621,7 @@ function doPrestige(fromPartner){
   const keep = { prestige: S.prestige + 1, stars: S.stars + gain, maxStage: S.maxStage,
                  world: S.world, finishTime: S.finishTime };
   const playTime = S.playTime;
+  ownClickStream = [];
   S = freshState();
   Object.assign(S, keep);
   S.playTime = playTime;
@@ -3183,7 +3337,7 @@ function importSave(){
     const raw = $("saveCode").value.trim();
     if (!raw) throw new Error("vazio");
     const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if (!data || !Array.isArray(data.owned) || data.owned.length !== GENS.length) throw new Error("inválido");
+    if (!data || !Array.isArray(data.owned) || !data.owned.length) throw new Error("inválido");
     if (data.p && typeof data.p === "object"){
       P = {
         name: String(data.p.name || "Jogador").slice(0, 18),
@@ -3225,7 +3379,7 @@ $("resetBtn").addEventListener("click", () => {
   btn.textContent = "Apagar tudo e recomeçar";
   S = freshState();
   P = { name: P.name, clicksTotal: 0, playTime: 0, catches: 0, bestFinish: 0 };
-  blockUntil = 0; hideAntiBanner();
+  blockUntil = 0; ownClickStream = []; hideAntiBanner();
   boostProd = { mult: 1, until: 0 }; boostClick = { mult: 1, until: 0 };
   combo = 0; updateCombo();
   nextEventAt = Date.now() + 60000;
@@ -3365,6 +3519,7 @@ setInterval(() => {
     setText("duoTimeStat", fmtTime((now - duoSince) / 1000));
   }
   if (duoConnected && slowCounter % 50 === 25) sendProfile();
+  if (openProfileKey === "me" && slowCounter % 10 === 0) renderOpenProfile();
   if (slowCounter % 3 === 0){
     if ($("panel-shop").classList.contains("active")) refreshGenList();
     if ($("panel-ups").classList.contains("active")){
