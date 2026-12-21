@@ -64,10 +64,27 @@ function serveStatic(req, res, urlPath) {
   }
 
   fs.stat(filePath, (err, stat) => {
+    if ((err || !stat.isFile()) && decoded === '/index.html') {
+      // Fallback: index.html solto na raiz do repo (upload pelo celular).
+      const rootIndex = path.join(__dirname, 'index.html');
+      fs.stat(rootIndex, (err2, stat2) => {
+        if (err2 || !stat2.isFile()) {
+          sendJson(res, 404, { ok: false, error: 'not-found' });
+          return;
+        }
+        streamFile(req, res, rootIndex, stat2);
+      });
+      return;
+    }
     if (err || !stat.isFile()) {
       sendJson(res, 404, { ok: false, error: 'not-found' });
       return;
     }
+    streamFile(req, res, filePath, stat);
+  });
+}
+
+function streamFile(req, res, filePath, stat) {
     const type = CONTENT_TYPES[path.extname(filePath).toLowerCase()] ||
       'application/octet-stream';
     const isHtml = type.startsWith('text/html');
@@ -117,7 +134,6 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(200, headers);
     if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(filePath).pipe(res);
-  });
 }
 
 // code -> { host: ws, guest: ws|null }
