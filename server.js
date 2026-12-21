@@ -3,14 +3,19 @@
 // Clique do Universo — servidor do jogo + relay de salas (sem banco de dados).
 // HTTP: GET / serve o jogo (public/index.html), GET /assets/musica.mp3 a
 // musica (com Range, pro Safari do iPhone), GET /health o JSON de status.
-// WebSocket (mesma porta): relay das salas do Duo.
+// WebSocket (mesma porta): relay das salas do Trio (até 4 jogadores:
+// quem cria + 3 convidados).
 // Protocolo (JSON):
-//   Host  -> {t:"create"}                 <- {t:"created", code:"123456"}
-//   Guest -> {t:"join", code:"123456"}    <- {t:"joined", code}  (host recebe {t:"peer-joined"})
-//   Ambos -> {t:"msg", data:<qualquer>}   -> repassado como {t:"msg", data} ao outro jogador
-//   Ambos -> {t:"ping"}                   <- {t:"pong"}
-//   Erros -> {t:"error", code:"room-not-found"|"room-full"|..., message:"..."}
-//   Saída de um jogador -> o outro recebe {t:"peer-left"}
+//   Host  -> {t:"create"}                 <- {t:"room", code, count:1, capacity:4, host:true}
+//   Guest -> {t:"join", code:"123456"}    <- {t:"joined", code, count, capacity:4, host:false}
+//                                            (quem já estava recebe {t:"peer-joined", count})
+//   Todos -> {t:"msg", data:<qualquer>}   -> repassado a TODOS os outros da sala como
+//                                            {t:"msg", data, from:"host"|"guest", id:<id de quem mandou>}
+//   Todos -> {t:"ping"}                   <- {t:"pong"}
+//   Erros -> {t:"error", reason:"room-not-found"|"room-full", code:<idem>, message:"..."}
+//   Convidado sai/cai -> os outros recebem {t:"peer-left", count}
+//   Host sai/cai -> convidados recebem {t:"host-left"}, o servidor fecha
+//                   as conexões deles e a sala é apagada
 
 const http = require('http');
 const fs = require('fs');
@@ -21,6 +26,7 @@ const PORT = process.env.PORT || 3000;
 const MAX_PAYLOAD = 256 * 1024; // 256 KB por mensagem
 const HEARTBEAT_MS = 25 * 1000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const ROOM_CAPACITY = 4; // host + 3 convidados
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -136,8 +142,9 @@ function streamFile(req, res, filePath, stat) {
     fs.createReadStream(filePath).pipe(res);
 }
 
-// code -> { host: ws, guest: ws|null }
+// code -> { host: ws, members: [ws, ...] }  (host é sempre members[0])
 const rooms = new Map();
+let nextPlayerId = 1;
 
 function send(ws, obj) {
   if (ws && ws.readyState === ws.OPEN) {
@@ -145,8 +152,9 @@ function send(ws, obj) {
   }
 }
 
-function sendError(ws, code, message) {
-  send(ws, { t: 'error', code, message });
+function sendError(ws, reason, message) {
+  // reason é o campo do protocolo; code/message ficam por compatibilidade.
+  send(ws, { t: 'error', reason, code: reason, message });
 }
 
 function generateCode() {
@@ -162,7 +170,10 @@ function generateCode() {
   return null;
 }
 
-// Remove o jogador da sala dele (se houver) e avisa o outro.
+// Remove o jogador da sala dele (se houver) e avisa os outros.
+// Host saiu: a sala acaba — convidados recebem host-left e o servidor
+// fecha as conexões deles. Convidado saiu: os outros recebem
+// peer-left com a nova contagem e a sala continua.
 function leaveRoom(ws) {
   const code = ws._roomCode;
   if (!code) return;
@@ -173,16 +184,23 @@ function leaveRoom(ws) {
   if (!room) return;
 
   if (room.host === ws) {
-    // Host saiu: a sala acaba.
     rooms.delete(code);
-    if (room.guest) {
-      room.guest._roomCode = null;
-      room.guest._role = null;
-      send(room.guest, { t: 'peer-left' });
+    for (const member of room.members) {
+      if (member === ws) continue;
+      member._roomCode = null;
+      member._role = null;
+      send(member, { t: 'host-left' });
+      try { member.close(); } catch (e) { /* já fechando */ }
     }
-  } else if (room.guest === ws) {
-    room.guest = null;
-    send(room.host, { t: 'peer-left' });
+    room.members.length = 0;
+    return;
+  }
+
+  const idx = room.members.indexOf(ws);
+  if (idx >= 0) room.members.splice(idx, 1);
+  const count = room.members.length;
+  for (const member of room.members) {
+    send(member, { t: 'peer-left', count });
   }
 }
 
@@ -203,10 +221,14 @@ const server = http.createServer((req, res) => {
 
   const urlPath = (req.url || '/').split('?')[0];
   if (urlPath === '/health') {
+    let players = 0;
+    for (const room of rooms.values()) players += room.members.length;
     sendJson(res, 200, {
       ok: true,
       service: 'clique-universo-server',
       rooms: rooms.size,
+      players,
+      capacity: ROOM_CAPACITY,
     });
     return;
   }
@@ -220,6 +242,7 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, maxPayload: MAX_PAYLOAD });
 
 wss.on('connection', (ws) => {
+  ws._id = nextPlayerId++;
   ws._roomCode = null;
   ws._role = null;
   ws.isAlive = true;
@@ -251,10 +274,10 @@ wss.on('connection', (ws) => {
           sendError(ws, 'no-codes', 'Sem códigos disponíveis, tente de novo');
           break;
         }
-        rooms.set(code, { host: ws, guest: null });
+        rooms.set(code, { host: ws, members: [ws] });
         ws._roomCode = code;
         ws._role = 'host';
-        send(ws, { t: 'created', code });
+        send(ws, { t: 'room', code, count: 1, capacity: ROOM_CAPACITY, host: true });
         break;
       }
 
@@ -265,31 +288,46 @@ wss.on('connection', (ws) => {
           sendError(ws, 'room-not-found', 'Sala não encontrada');
           break;
         }
-        if (room.host === ws || room.guest === ws) {
-          send(ws, { t: 'joined', code });
+        if (room.members.includes(ws)) {
+          // Já está nesta sala: responde o estado atual, sem duplicar.
+          if (room.host === ws) {
+            send(ws, { t: 'room', code, count: room.members.length, capacity: ROOM_CAPACITY, host: true });
+          } else {
+            send(ws, { t: 'joined', code, count: room.members.length, capacity: ROOM_CAPACITY, host: false });
+          }
           break;
         }
-        if (room.guest) {
+        if (room.members.length >= ROOM_CAPACITY) {
           sendError(ws, 'room-full', 'Sala cheia');
           break;
         }
         leaveRoom(ws); // sai de uma sala anterior, se houver
-        room.guest = ws;
+        const existing = room.members.slice();
+        room.members.push(ws);
         ws._roomCode = code;
         ws._role = 'guest';
-        send(ws, { t: 'joined', code });
-        send(room.host, { t: 'peer-joined' });
+        const count = room.members.length;
+        send(ws, { t: 'joined', code, count, capacity: ROOM_CAPACITY, host: false });
+        for (const member of existing) {
+          send(member, { t: 'peer-joined', count });
+        }
         break;
       }
 
       case 'msg': {
         const room = ws._roomCode ? rooms.get(ws._roomCode) : null;
         if (!room) break; // sem sala: ignora em silêncio
-        const peer = room.host === ws ? room.guest : room.host;
-        if (!peer) break; // parceiro ainda não entrou: descarta em silêncio
-        send(peer, { t: 'msg', data: m.data });
+        const from = room.host === ws ? 'host' : 'guest';
+        for (const member of room.members) {
+          if (member === ws) continue;
+          send(member, { t: 'msg', data: m.data, from, id: ws._id });
+        }
         break;
       }
+
+      case 'leave':
+        leaveRoom(ws);
+        break;
 
       default:
         sendError(ws, 'unknown-type', 'Tipo de mensagem desconhecido');

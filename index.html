@@ -312,6 +312,16 @@
   .avatar{ width:58px; height:58px; border-radius:50%; display:grid; place-items:center; border:3px solid rgba(255,255,255,.5);
     background:radial-gradient(circle at 32% 26%,#f0abfc,#a855f7 55%,#4c1d95); box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(168,85,247,.6); }
   .avatar.b{ margin-left:-14px; background:radial-gradient(circle at 32% 26%,#a5f3fc,#38bdf8 55%,#075985); box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(56,189,248,.55); }
+  .avatar.c{ margin-left:-14px; background:radial-gradient(circle at 32% 26%,#bbf7d0,#22c55e 55%,#14532d); box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(34,197,94,.55); }
+  .avatar.d{ margin-left:-14px; background:radial-gradient(circle at 32% 26%,#fef3c7,#f59e0b 55%,#92400e); box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 22px rgba(245,158,11,.55); }
+  .playerslist{ display:grid; gap:10px; margin-top:12px; }
+  .profilecard.compact{ margin:0; padding:13px 12px 12px; }
+  .profilecard.compact .bigavatar{ width:56px; height:56px; font-size:27px; }
+  .playerrole{ display:inline-block; margin-top:6px; padding:3px 11px; border-radius:999px; font-size:11px;
+    font-weight:900; letter-spacing:.06em; text-transform:uppercase; background:rgba(10,2,32,.65);
+    border:1px solid var(--line2); color:#ffe9a8; }
+  .roomcodeline{ text-align:center; font-weight:900; color:var(--muted); margin:11px 0 0; font-size:13.5px; line-height:1.5; }
+  .roomcodeline b{ color:var(--gold); font-size:17px; letter-spacing:.1em; }
   .avatar .ic{ width:29px; height:29px; color:#fff; }
   .duohero h3{ margin:0; font-family:"Baloo 2",sans-serif; font-size:21px; }
   .duohero p{ margin:5px 0 0; font-size:13.5px; font-weight:800; color:var(--muted); line-height:1.5; }
@@ -660,7 +670,7 @@
     </div>
     <div class="orbzone" id="orbZone">
       <canvas id="fxCanvas" aria-hidden="true"></canvas>
-      <div id="duoPill"><span class="dot"></span> DUO ATIVO • produção x1,5</div>
+      <div id="duoPill"><span class="dot"></span><span id="duoPillText">TRIO ATIVO • produção x1,5</span></div>
       <div id="combo">COMBO x10</div>
       <div id="comboBarWrap"><div id="comboBar"></div></div>
       <div class="orbwrap">
@@ -717,14 +727,14 @@
     <div class="scroll" id="stageList"></div>
   </section>
 
-  <!-- DUO -->
+  <!-- TRIO -->
   <section class="panel" id="panel-duo">
-    <div class="panelhead"><div><h2>Jogar em dupla</h2><p>Um império só, dois celulares, um ajudando o outro</p></div></div>
+    <div class="panelhead"><div><h2>Jogar em trio</h2><p>Um império só, até 4 celulares, todo mundo ajudando</p></div></div>
     <div class="scroll">
       <div class="duohero">
-        <div class="avatars"><span class="avatar"><svg class="ic"><use href="#i-user"/></svg></span><span class="avatar b"><svg class="ic"><use href="#i-user"/></svg></span></div>
+        <div class="avatars"><span class="avatar"><svg class="ic"><use href="#i-user"/></svg></span><span class="avatar b"><svg class="ic"><use href="#i-user"/></svg></span><span class="avatar c"><svg class="ic"><use href="#i-user"/></svg></span><span class="avatar d"><svg class="ic"><use href="#i-user"/></svg></span></div>
         <h3>Um código só e vocês jogam juntos</h3>
-        <p>Um cria a sala e manda o <b>código de 6 números</b>. O outro digita o código e entra direto. Só isso, sem código de volta. Tudo que um clica, compra ou pega de evento aparece na hora na tela do outro — e em dupla a produção ganha <b>x1,5</b>.</p>
+        <p>Um cria a sala e manda o <b>código de 6 números</b>. Os outros digitam o código e entram direto — a sala cabe <b>até 4 jogadores</b>. Só isso, sem código de volta. Tudo que um clica, compra ou pega de evento aparece na hora na tela de todos — e a produção ganha bônus por jogador: <b>x1,5</b> com 2, <b>x2</b> com 3 e <b>x2,5</b> com 4.</p>
         <span class="duostatus" id="duoStatus"><span class="dot"></span><span id="duoStatusText">Jogando sozinho</span></span>
         <p id="duoHint" role="status"></p>
       </div>
@@ -732,13 +742,13 @@
       <div id="duoSetup">
         <div class="section">
           <h3><svg class="ic"><use href="#i-link"/></svg> Criar a sala</h3>
-          <p>Você cria, manda o código pro parceiro e ele entra. Vale o seu império pros dois.</p>
+          <p>Você cria, manda o código pros parceiros e eles entram (até 3 convidados). Vale o seu império pra todo mundo.</p>
           <button class="bigbtn gold" id="createRoomBtn" style="width:100%">Criar sala</button>
           <div id="roomCodeBox" class="hiddenbox">
-            <div class="roomcodelabel">Código da sala — manda pro parceiro</div>
+            <div class="roomcodelabel">Código da sala — manda pros parceiros</div>
             <div class="roomcode" id="roomCode">000 000</div>
-            <p class="waitline"><span class="dot"></span>Esperando o parceiro entrar...</p>
-            <p style="text-align:center">Ele abre o jogo, vai na aba <b>Duo</b>, digita esse código em <b>Entrar na sala</b> e pronto. Não fecha esta tela enquanto espera.</p>
+            <p class="waitline"><span class="dot"></span><span id="waitLineText">Esperando os parceiros entrarem... (1 de 4 na sala)</span></p>
+            <p style="text-align:center">Cada parceiro abre o jogo, vai na aba <b>Trio</b>, digita esse código em <b>Entrar na sala</b> e pronto. Não fecha esta tela enquanto espera.</p>
             <div class="btnrow">
               <button class="bigbtn" id="copyRoomBtn"><svg class="ic" style="width:18px;height:18px;vertical-align:-4px"><use href="#i-copy"/></svg> Copiar código</button>
               <button class="bigbtn secondary" id="cancelRoomBtn">Fechar sala</button>
@@ -750,7 +760,7 @@
 
         <div class="section">
           <h3><svg class="ic"><use href="#i-users"/></svg> Entrar na sala</h3>
-          <p>Digita o código de 6 números que seu parceiro te mandou:</p>
+          <p>Digita o código de 6 números que quem criou a sala te mandou:</p>
           <input class="codeinput" id="joinCode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-label="Código da sala, 6 números">
           <div class="btnrow"><button class="bigbtn" id="joinRoomBtn">Entrar na sala</button></div>
         </div>
@@ -758,40 +768,32 @@
         <div class="section">
           <h3><svg class="ic"><use href="#i-wifi"/></svg> Bom saber</h3>
           <ul>
-            <li>Os dois precisam de <b>internet</b>, mas não precisa ser o mesmo Wi-Fi: funciona Android com iPhone, cada um na sua rede.</li>
-            <li>Vale o império de <b>quem criou a sala</b>: quem entra passa a jogar nesse império. Pra guardar o seu de antes, copia o código de save na aba Perfil.</li>
-            <li>Na primeira vez do dia, o servidor do Duo pode levar <b>até 1 minuto pra acordar</b>: a tela avisa &quot;acordando o servidor&quot; e a sala liga sozinha, sem fechar a página. Sala não encontrada é código errado ou sala fechada.</li>
+            <li>Todo mundo precisa de <b>internet</b>, mas não precisa ser o mesmo Wi-Fi: funciona Android com iPhone, cada um na sua rede. A sala cabe <b>até 4 jogadores</b> (quem cria + 3 convidados).</li>
+            <li>Vale o império de <b>quem criou a sala</b>: quem entra passa a jogar nesse império. Pra guardar o seu de antes, copia o código de save na aba Perfil. Se um convidado sair, os outros continuam; se quem criou sair, a sala fecha pra todo mundo.</li>
+            <li>Na primeira vez do dia, o servidor do Trio pode levar <b>até 1 minuto pra acordar</b>: a tela avisa &quot;acordando o servidor&quot; e a sala liga sozinha, sem fechar a página. Sala não encontrada é código errado ou sala fechada.</li>
             <li>Quem cria a sala deixa a tela do jogo aberta enquanto espera: se a tela apagar ou trocar de app, a sala religa sozinha ao voltar, com o mesmo código.</li>
+            <li>O bônus de produção cresce com a sala: <b>x1,5</b> com 2 jogadores, <b>x2</b> com 3 e <b>x2,5</b> com 4.</li>
+            <li>Se o servidor não responder, o jogo tenta a <b>ligação direta reserva</b> entre os celulares — esse modo reserva é só pra <b>2 jogadores</b>.</li>
           </ul>
         </div>
       </div>
 
       <div id="duoLive" class="hiddenbox">
         <div class="section">
-          <h3><svg class="ic"><use href="#i-check"/></svg> Duo ativo</h3>
+          <h3><svg class="ic"><use href="#i-check"/></svg> Trio ativo</h3>
           <div class="statgrid">
             <div class="statbox"><b id="duoClicksStat">0</b><small>cliques juntos</small></div>
-            <div class="statbox"><b id="duoTimeStat">0:00</b><small>tempo em dupla</small></div>
-            <div class="statbox"><b>x1,5</b><small>bônus de produção</small></div>
-            <div class="statbox"><b id="duoRoleStat">—</b><small>sua função na sala</small></div>
+            <div class="statbox"><b id="duoTimeStat">0:00</b><small>tempo juntos</small></div>
+            <div class="statbox"><b id="duoPlayersStat">2 de 4</b><small>jogadores na sala</small></div>
+            <div class="statbox"><b id="duoBonusStat">x1,5</b><small>bônus de produção</small></div>
+            <div class="statbox" style="grid-column:span 2"><b id="duoRoleStat">—</b><small>sua função na sala</small></div>
           </div>
-          <div class="duoactivity" style="margin-top:10px"><svg class="ic"><use href="#i-users"/></svg><span id="duoActivity">Parceiro conectado. Bora clicar juntos!</span></div>
-          <p style="margin-top:11px">Clique, compra e evento dos dois caem no mesmo império, em tempo real. Se um sair, o outro continua de onde parou, sem perder nada.</p>
-          <div class="profilecard" style="margin:12px 0 0">
-            <div class="bigavatar partner" id="ppAvatar">?</div>
-            <div style="font-family:'Baloo 2',sans-serif;font-size:23px;font-weight:800" id="ppName">Parceiro</div>
-            <p class="profiletitle" id="ppTitle">perfil do parceiro</p>
-            <div class="badges" id="ppBadges"></div>
-            <div class="statgrid" style="text-align:left">
-              <div class="statbox"><b id="ppClicks">0</b><small>cliques dele</small></div>
-              <div class="statbox"><b id="ppTime">0:00</b><small>tempo jogado</small></div>
-              <div class="statbox"><b id="ppFinish">ainda não zerou</b><small>tempo pra zerar</small></div>
-              <div class="statbox"><b id="ppPrestige">0</b><small>prestígios</small></div>
-              <div class="statbox"><b id="ppStage">—</b><small>etapa</small></div>
-              <div class="statbox"><b id="ppCatches">0</b><small>pego no autoclick</small></div>
-            </div>
-          </div>
-          <div class="btnrow"><button class="bigbtn danger" id="disconnectBtn">Sair da dupla</button></div>
+          <div class="duoactivity" style="margin-top:10px"><svg class="ic"><use href="#i-users"/></svg><span id="duoActivity">Parceiros conectados. Bora clicar juntos!</span></div>
+          <p style="margin-top:11px">Clique, compra e evento de todo mundo caem no mesmo império, em tempo real. Se um convidado sair, os outros continuam de onde pararam, sem perder nada.</p>
+          <p class="roomcodeline" id="liveCodeLine">Código da sala: <b id="liveRoomCode">000 000</b><br>Manda esse código pra entrar mais gente (até 4 na sala).</p>
+          <h3 style="margin-top:14px"><svg class="ic"><use href="#i-users"/></svg> <span id="playersTitle">Jogadores na sala</span></h3>
+          <div class="playerslist" id="playersList"></div>
+          <div class="btnrow"><button class="bigbtn danger" id="disconnectBtn">Sair da sala</button></div>
         </div>
       </div>
     </div>
@@ -814,7 +816,7 @@
           <div class="statbox"><b id="pfStage">Etapa 1</b><small>etapa atual</small></div>
           <div class="statbox"><b id="pfCatches">0</b><small>pego no autoclick</small></div>
         </div>
-        <p style="margin:11px 0 0;font-weight:800;color:var(--muted);font-size:13px" id="partnerLine">Jogando em dupla, teu parceiro vê este perfil e você vê o dele.</p>
+        <p style="margin:11px 0 0;font-weight:800;color:var(--muted);font-size:13px" id="partnerLine">Jogando em trio, teus parceiros veem este perfil e você vê o deles.</p>
       </div>
       <div class="section">
         <h3><svg class="ic"><use href="#i-crown"/></svg> Prestígio</h3>
@@ -857,7 +859,7 @@
           <li>Conforme o ganho total sobe, você passa de vila para cidade, país, continente, Terra, Lua, galáxias, multiverso e além: 100 etapas.</li>
           <li>Zerou ou travou? Faz <b>prestígio</b>: zera tudo e recomeça com bônus permanente das estrelas, cada vez mais forte.</li>
           <li>O dinheiro não tem teto: ele continua subindo para sempre, com todos os zeros na tela.</li>
-          <li>Autoclick não vale: ritmo de robô é detectado, os cliques param de contar e fica a marquinha no perfil pra dupla ver.</li>
+          <li>Autoclick não vale: ritmo de robô é detectado, os cliques param de contar e fica a marquinha no perfil pra sala ver.</li>
         </ul>
       </div>
       <div class="section">
@@ -900,7 +902,7 @@
     <button data-panel="shop"><svg class="ic"><use href="#i-shop"/></svg>Loja</button>
     <button data-panel="ups"><svg class="ic"><use href="#i-bolt"/></svg>Upgrades<span class="badge" id="upsBadge">0</span></button>
     <button data-panel="stages"><svg class="ic"><use href="#i-map"/></svg>Etapas</button>
-    <button data-panel="duo"><svg class="ic"><use href="#i-users"/></svg>Duo<span class="duodot" id="duoDot"></span></button>
+    <button data-panel="duo"><svg class="ic"><use href="#i-users"/></svg>Trio<span class="duodot" id="duoDot"></span></button>
     <button data-panel="more"><svg class="ic"><use href="#i-user"/></svg>Perfil</button>
   </nav>
 
@@ -1171,9 +1173,12 @@ function freshState(){
     prestige: 0, stars: 0, runTime: 0, maxStage: 0, world: "auto", finishTime: 0
   };
 }
-/* perfil pessoal: é teu, não é apagado quando você entra na sala do parceiro */
+/* perfil pessoal: é teu, não é apagado quando você entra na sala de outro */
 let P = { name: "Jogador", clicksTotal: 0, playTime: 0, catches: 0, bestFinish: 0 };
-let partnerProfile = null;
+let partnerProfile = null;   /* primeiro parceiro da lista (compatibilidade) */
+/* perfis dos outros jogadores da sala, por id de quem mandou:
+   chave -> { p: perfil, role: "host"|"guest" } */
+let roomProfiles = new Map();
 let S = freshState();
 let buyQty = 1;                 /* 1, 10, 100 ou "max" */
 let upsFilter = "avail";
@@ -1183,13 +1188,38 @@ let nextEventAt = Date.now() + 60000;
 let eventActive = false, eventTimeout = null;
 let soundOn = true;
 let cachedPPS = ZERO(), cachedClick = bnNum(1);
-/* duo: servidor proprio repassando as mensagens (principal, o mesmo
-   do APK) com ligacao direta celular-celular de reserva */
+/* trio: servidor proprio repassando as mensagens (principal, o mesmo
+   do APK) com ligacao direta celular-celular de reserva (so 2 jogadores).
+   A sala cabe ate 4: quem cria (host, dono do imperio) + 3 convidados. */
 let peerObj = null, dc = null, ws = null, duoRole = null, duoConnected = false;
 let duoTransport = null, duoResume = false;
 let roomCode = "", duoBusy = false, joinTimer = null, duoRetryTimer = null;
 let duoClicksSession = 0, duoSince = 0, lastSnapSent = 0, eventPos = null;
-const DUO_BONUS = 1.5;
+const ROOM_CAPACITY = 4;
+let playerCount = 1;         /* jogadores na sala agora (1 = sozinho/esperando) */
+let lastActorName = "";      /* quem fez a acao que o host esta aplicando */
+function roomBonus(){
+  /* x1,5 com 2 jogadores, x2 com 3, x2,5 com 4 */
+  return duoConnected ? 1 + 0.5 * (Math.max(1, Math.min(ROOM_CAPACITY, playerCount)) - 1) : 1;
+}
+function fmtBonus(b){ return "x" + (b % 1 ? b.toFixed(1).replace(".", ",") : b); }
+function senderKey(meta){
+  if (meta && meta.id != null) return String(meta.id);
+  return meta && meta.from === "host" ? "host" : "peer";
+}
+function profileNameOf(key, fallback){
+  const e = roomProfiles.get(key);
+  return e && e.p && e.p.name ? String(e.p.name) : (fallback || "Parceiro");
+}
+function escHtml(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function clearRoomPlayers(){
+  roomProfiles.clear();
+  partnerProfile = null;
+  playerCount = 1;
+}
 
 function genMult(i){
   let m = 1;
@@ -1220,7 +1250,7 @@ function recalc(){
     const per = bnFromLog(GENS[i].prodLog + Math.log10(genMult(i) * gm));
     total = bnAdd(total, bnMulNum(per, S.owned[i]));
   }
-  cachedPPS = bnMulNum(total, boostProd.mult * prestigeMult() * (duoConnected ? DUO_BONUS : 1));
+  cachedPPS = bnMulNum(total, boostProd.mult * prestigeMult() * roomBonus());
   const cu = clickUpCount();
   const base = bnMulNum(bnNum(1), Math.pow(2, cu) * boostClick.mult * prestigeMult());
   const fromPPS = bnMulNum(cachedPPS, 0.015 * (1 + cu * 0.05));
@@ -1466,7 +1496,7 @@ $("qualitySeg").addEventListener("click", e => {
    Só pega ritmo sustentado acima do humano E regular demais,
    pra nunca punir quem clica rápido na mão, nem com vários dedos. */
 let ownClickTimes = [], blockUntil = 0;
-let partnerClickTimes = [], partnerBlockUntil = 0, partnerCatchesSeen = 0;
+let guestAnti = new Map();   /* id do convidado -> { times, blockUntil, catchesSeen } */
 function looksLikeAutoclick(times, now){
   while (times.length && now - times[0] > 3500) times.shift();
   if (times.length < 70) return false;
@@ -1508,7 +1538,7 @@ function triggerCatch(seconds){
   toast("Ô espertinho, autoclick detectado.", "Teus cliques pararam de contar. Joga na mão igual homem.");
   refreshProfile();
   if (duoConnected){
-    sendDuo({ t: "caught", catches: P.catches });
+    sendDuo({ t: "caught", catches: P.catches, name: P.name });
     sendProfile();
   }
 }
@@ -1565,17 +1595,17 @@ function doClick(clientX, clientY){
   spawnParticles(x, y, crit, false);
   orbImpulse(dxRatio, crit, false);
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "fx", gain: [gain.m, gain.e], crit, dx: dxRatio });
+    sendDuo({ t: "fx", gain: [gain.m, gain.e], crit, dx: dxRatio, by: "host", name: P.name });
     sendSnapshot();
   }
   refreshHeader();
 }
-function partnerClickFx(gain, crit, dxRatio){
+function partnerClickFx(gain, crit, dxRatio, name){
   const rect = orbZone.getBoundingClientRect();
   if (!rect.width) return;
   const x = rect.width / 2 + (dxRatio || 0) * rect.width * 0.18 + (Math.random() * 30 - 15);
   const y = rect.height / 2 + (Math.random() * 30 - 15);
-  spawnFloat(x, y, "Parceiro +" + fmtShort(gain), crit, true);
+  spawnFloat(x, y, (name || "Parceiro") + " +" + fmtShort(gain), crit, true);
   spawnParticles(x, y, crit, true);
   orbImpulse(dxRatio || 0, crit, true);
   beep(crit ? 1568 : 740, 0.08, "sine", 0.05);
@@ -1668,7 +1698,7 @@ function refreshHeader(){
   setText("moneyScale", scaleLabel(S.money));
   setText("perSec", fmtShort(cachedPPS));
   setText("perClick", fmtShort(cachedClick));
-  const mult = boostProd.mult * boostClick.mult * prestigeMult() * (duoConnected ? DUO_BONUS : 1);
+  const mult = boostProd.mult * boostClick.mult * prestigeMult() * roomBonus();
   setText("multStat", "x" + (mult % 1 ? mult.toFixed(1).replace(".", ",") : mult));
   $("progressFill").style.transform = "scaleX(" + (stageProgress() / 100).toFixed(4) + ")";
   setText("qClicks", fmtInt(S.clicks));
@@ -1737,9 +1767,9 @@ function buyGen(i, remoteQty, fromPartner){
   refreshHeader(); refreshGenList(); updateUpsBadge();
   const msg = GENS[i].name + " x" + fmtInt(qty);
   const sub = "Agora vocês têm " + fmtInt(S.owned[i]) + " • " + fmtShort(cachedPPS) + " por segundo";
-  toast(fromPartner ? "Parceiro comprou: " + msg : msg, sub);
+  toast(fromPartner ? (lastActorName || "Parceiro") + " comprou: " + msg : msg, sub);
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "act", text: "Parceiro comprou " + msg, toast: msg, sub });
+    sendDuo({ t: "act", text: (lastActorName || P.name) + " comprou " + msg, toast: msg, sub });
     sendSnapshot();
   }
 }
@@ -1816,9 +1846,9 @@ function buyUpgrade(u, fromPartner){
   recalc(); sndBuy();
   if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
   refreshHeader(); renderUpgrades(); refreshGenList(); updateUpsBadge();
-  toast(fromPartner ? "Parceiro comprou: " + u.name : "Upgrade comprado: " + u.name, u.desc);
+  toast(fromPartner ? (lastActorName || "Parceiro") + " comprou: " + u.name : "Upgrade comprado: " + u.name, u.desc);
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "act", text: "Parceiro comprou o upgrade " + u.name, toast: "Upgrade comprado: " + u.name, sub: u.desc });
+    sendDuo({ t: "act", text: (lastActorName || P.name) + " comprou o upgrade " + u.name, toast: "Upgrade comprado: " + u.name, sub: u.desc });
     sendSnapshot();
   }
 }
@@ -1900,7 +1930,7 @@ function spawnEvent(){
     hideEventOrb();
     toast("O evento escapou...", "O próximo aparece daqui a pouco. Fica de olho na estrela dourada!");
     if (duoConnected && duoRole === "host"){
-      sendDuo({ t: "act", text: "O evento escapou dos dois...", toast: "O evento escapou...", sub: "O próximo já vem aí." });
+      sendDuo({ t: "act", text: "O evento escapou de todo mundo...", toast: "O evento escapou...", sub: "O próximo já vem aí." });
       sendSnapshot();
     }
   }, 20000);
@@ -1933,10 +1963,10 @@ function claimEvent(fromPartner){
     recalc();
     sub = "Clique x" + ev.mult + " por " + ev.dur + " segundos";
   }
-  toast(ev.name + "!", (fromPartner ? "Seu parceiro pegou! " : "") + sub);
+  toast(ev.name + "!", (fromPartner ? (lastActorName || "Seu parceiro") + " pegou! " : "") + sub);
   checkStage(); refreshHeader(); refreshBoosts(); updateUpsBadge();
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "act", text: "Evento pego: " + ev.name, toast: ev.name + "!", sub });
+    sendDuo({ t: "act", text: "Evento pego por " + (lastActorName || P.name) + ": " + ev.name, toast: ev.name + "!", sub });
     sendSnapshot();
   }
 }
@@ -1956,14 +1986,17 @@ function renderEventList(){
     ev.name + "</b><small>" + ev.desc + "</small></div></div>").join("");
 }
 
-/* ================= duo: sala com código de 6 números =================
-   Quem cria a sala ganha um código de 6 números e manda pro parceiro;
-   quem entra só digita o código. A apresentação dos celulares é feita
-   pela rede pública do PeerJS (embutido nesta página) e a
-   partida roda direto entre os dois aparelhos, com relay quando a
-   rede de um deles não deixa ligar direto. Quem cria a sala guarda o
-   império; quem entra manda as ações (clique, compra, evento) e
-   recebe o estado de volta na hora. */
+/* ================= trio: sala com código de 6 números =================
+   Quem cria a sala ganha um código de 6 números e manda pros parceiros;
+   quem entra só digita o código. A sala cabe até 4 jogadores e roda
+   pelo servidor do jogo, que repassa as mensagens pra todo mundo da
+   sala dizendo quem mandou (from/id). Se o servidor não responder,
+   cai pra ligação direta (PeerJS embutido), que é reserva pra
+   2 jogadores. Quem cria a sala guarda o império (host autoritativo);
+   quem entra manda as ações (clique, compra, evento) pro host, que
+   aplica e espalha o estado de volta pra todos na hora. Convidado
+   ignora ação de outro convidado: só aceita estado/efeito do host
+   (e perfil de qualquer um). */
 function serializeState(){
   return {
     money: [S.money.m, S.money.e], lifetime: [S.lifetime.m, S.lifetime.e],
@@ -2015,11 +2048,14 @@ function sendSnapshot(force){
     boostClick: { mult: boostClick.mult, left: Math.max(0, boostClick.until - now) },
     nextEventIn: Math.max(0, nextEventAt - now),
     event: eventActive && eventPos ? { x: eventPos.x, y: eventPos.y } : null,
-    duoClicks: duoClicksSession, combo
+    duoClicks: duoClicksSession, combo,
+    players: playerCount, bonus: roomBonus()
   });
 }
 function applySnapshot(msg){
   const now = Date.now();
+  if (typeof msg.players === "number")
+    playerCount = Math.max(1, Math.min(ROOM_CAPACITY, msg.players | 0));
   if (!deserializeState(msg.s)) return;
   boostProd = msg.boostProd && msg.boostProd.left > 0
     ? { mult: msg.boostProd.mult, until: now + msg.boostProd.left } : { mult: 1, until: 0 };
@@ -2033,7 +2069,7 @@ function applySnapshot(msg){
   } else if (eventActive){
     eventActive = false; hideEventOrb();
   }
-  recalc(); refreshHeader(); refreshBoosts(); renderWorlds(); refreshProfile();
+  recalc(); refreshHeader(); refreshBoosts(); renderWorlds(); refreshProfile(); refreshDuoUI();
 }
 function setDuoActivity(text){
   $("duoActivity").textContent = text;
@@ -2054,9 +2090,28 @@ function refreshDuoUI(){
   $("duoLive").classList.toggle("hiddenbox", !duoConnected);
   $("duoPill").classList.toggle("on", duoConnected);
   $("duoDot").classList.toggle("on", duoConnected);
+  const bonus = fmtBonus(roomBonus());
+  $("duoPillText").textContent =
+    "TRIO ATIVO • " + playerCount + " na sala • produção " + bonus;
+  const wait = $("waitLineText");
+  if (wait) wait.textContent =
+    "Esperando os parceiros entrarem... (" + playerCount + " de " + ROOM_CAPACITY + " na sala)";
   if (duoConnected){
-    setDuoStatus("on", "Duo ativo • produção x1,5");
+    setDuoStatus("on",
+      (duoTransport === "peer" ? "Modo reserva (2 jogadores) • Trio ativo" : "Trio ativo") +
+      " • " + playerCount + " de " + ROOM_CAPACITY + " • produção " + bonus);
     $("duoRoleStat").textContent = duoRole === "host" ? "Criou a sala" : "Entrou na sala";
+    $("duoPlayersStat").textContent = playerCount + " de " + ROOM_CAPACITY;
+    $("duoBonusStat").textContent = bonus;
+    $("playersTitle").textContent =
+      "Jogadores na sala (" + playerCount + " de " + ROOM_CAPACITY + ")";
+    const codeTxt = roomCode ? roomCode.slice(0, 3) + " " + roomCode.slice(3) : "";
+    $("liveCodeLine").innerHTML = duoTransport === "peer"
+      ? "Modo reserva de ligação direta: neste modo a sala é só pra <b>2 jogadores</b>."
+      : playerCount >= ROOM_CAPACITY
+        ? "Sala cheia: <b>" + ROOM_CAPACITY + " de " + ROOM_CAPACITY + "</b> jogadores."
+        : "Código da sala: <b>" + escHtml(codeTxt) + "</b><br>Manda esse código pra entrar mais gente (até " +
+          ROOM_CAPACITY + " na sala).";
   }
 }
 function resetRoomUI(){
@@ -2074,7 +2129,14 @@ function destroyPeerSilent(){
   if (dc){ try { dc.close(); } catch(e){} dc = null; }
   if (peerObj){ try { peerObj.destroy(); } catch(e){} peerObj = null; }
 }
-function onDuoOpen(){
+function onDuoOpen(count){
+  if (typeof count === "number")
+    playerCount = Math.max(1, Math.min(ROOM_CAPACITY, count | 0));
+  if (playerCount < 2) playerCount = 2;
+  const keepCount = playerCount;
+  clearRoomPlayers();
+  guestAnti.clear();
+  playerCount = keepCount;
   duoConnected = true;
   setDuoHint("");
   duoBusy = false;
@@ -2084,24 +2146,40 @@ function onDuoOpen(){
   recalc(); refreshHeader(); refreshDuoUI();
   sndStage();
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
-  partnerClickTimes = []; partnerBlockUntil = 0; partnerCatchesSeen = 0;
+  const bonusTxt = "Trio ativo: " + playerCount + " de " + ROOM_CAPACITY +
+    ", produção " + fmtBonus(roomBonus()) + " e tudo compartilhado." +
+    (duoTransport === "peer" ? " Modo reserva: só 2 jogadores." : "");
   if (duoRole === "host"){
-    setDuoActivity("Parceiro entrou na sala. O império agora é dos dois!");
-    toast(resumed ? "Religou!" : "Parceiro conectado!", "Duo ativo: produção x1,5 e tudo compartilhado.");
+    setDuoActivity("Parceiro entrou na sala. O império agora é de todo mundo!");
+    toast(resumed ? "Religou!" : "Parceiro conectado!", bonusTxt);
     sendSnapshot(true);
   } else {
-    setDuoActivity("Você entrou no império do seu parceiro. Bora clicar!");
-    toast(resumed ? "Religou!" : "Você entrou na sala!", "Duo ativo: produção x1,5 e tudo compartilhado.");
+    setDuoActivity("Você entrou no império de quem criou a sala. Bora clicar!");
+    toast(resumed ? "Religou!" : "Você entrou na sala!", bonusTxt);
     sendDuo({ t: "hello" });
   }
   sendProfile();
   refreshProfile();
 }
+/* mais um entrou na sala que já estava rodando */
+function onPeerJoined(count){
+  const n = typeof count === "number"
+    ? Math.max(1, Math.min(ROOM_CAPACITY, count | 0)) : playerCount + 1;
+  if (!duoConnected){ onDuoOpen(n); return; }
+  playerCount = n;
+  recalc(); refreshHeader(); refreshDuoUI();
+  setDuoActivity("Mais um entrou na sala! Agora são " + playerCount + " de " +
+    ROOM_CAPACITY + " • produção " + fmtBonus(roomBonus()) + ".");
+  toast("Mais um na sala!", "Agora são " + playerCount + " de " + ROOM_CAPACITY +
+    " • produção " + fmtBonus(roomBonus()) + ".");
+  sendProfile();   /* pro novato ver meu perfil */
+  if (duoRole === "host") sendSnapshot(true);
+}
 function onDuoClosed(reason, title){
   const wasConnected = duoConnected;
   duoConnected = false;
   duoTransport = null; duoResume = false;
-  partnerProfile = null; refreshProfile();
+  clearRoomPlayers(); guestAnti.clear(); refreshProfile();
   duoBusy = false;
   destroyPeerSilent();
   duoRole = null;
@@ -2111,21 +2189,41 @@ function onDuoClosed(reason, title){
   recalc(); refreshHeader(); refreshDuoUI();
   setDuoStatus("", "Jogando sozinho");
   if (wasConnected || reason)
-    toast(title || "Dupla encerrada", reason || "Você continua do mesmo ponto, sem perder nada.");
+    toast(title || "Sala encerrada", reason || "Você continua do mesmo ponto, sem perder nada.");
 }
-/* parceiro saiu, mas a sala do anfitrião continua aberta com o mesmo código */
-function partnerLeft(){
-  duoConnected = false;
-  partnerProfile = null; refreshProfile();
-  dc = null;
-  eventActive = false; hideEventOrb();
-  nextEventAt = Date.now() + 60000;
-  recalc(); refreshHeader(); refreshDuoUI();
-  setDuoStatus("wait", "Sala aberta • esperando o parceiro");
-  toast("Parceiro saiu", "A sala continua aberta com o código " + formatCode(roomCode) + ". Ele pode entrar de novo.");
+/* um convidado saiu: se ainda tem gente, a sala segue; se o host ficou
+   sozinho, a sala continua aberta com o mesmo código esperando.
+   O servidor não diz quem saiu, então os perfis são limpos e todo
+   mundo reenvia o seu — quem saiu some da lista. */
+function peerLeftRoom(count){
+  playerCount = typeof count === "number"
+    ? Math.max(1, Math.min(ROOM_CAPACITY, count | 0))
+    : Math.max(1, playerCount - 1);
+  roomProfiles.clear();
+  partnerProfile = null;
+  if (duoRole === "host" && playerCount <= 1){
+    duoConnected = false;
+    dc = null;
+    eventActive = false; hideEventOrb();
+    nextEventAt = Date.now() + 60000;
+    recalc(); refreshHeader(); refreshDuoUI(); refreshProfile();
+    setDuoStatus("wait", "Sala aberta • esperando os parceiros (1 de " + ROOM_CAPACITY + ")");
+    toast("Parceiro saiu", "A sala continua aberta com o código " +
+      roomCode.slice(0, 3) + " " + roomCode.slice(3) + ". Pode entrar de novo, e cabe até " +
+      ROOM_CAPACITY + ".");
+    return;
+  }
+  recalc(); refreshHeader(); refreshDuoUI(); refreshProfile();
+  setDuoActivity("Um parceiro saiu. Agora são " + playerCount + " de " + ROOM_CAPACITY +
+    " • produção " + fmtBonus(roomBonus()) + ".");
+  toast("Um parceiro saiu", "Agora são " + playerCount + " de " + ROOM_CAPACITY +
+    " • produção " + fmtBonus(roomBonus()) + ".");
+  sendProfile();
+  if (duoRole === "host") sendSnapshot(true);
 }
 function failJoin(title, sub){
   duoConnected = false;
+  clearRoomPlayers(); guestAnti.clear();
   duoTransport = null; duoResume = false;
   duoBusy = false;
   destroyPeerSilent();
@@ -2136,72 +2234,109 @@ function failJoin(title, sub){
   setDuoHint(title + ": " + sub);
   toast(title, sub);
 }
-function handleDuoMessage(raw){
+/* meta = quem mandou: { from: "host"|"guest", id } no servidor;
+   na ligação direta reserva é só o outro celular. */
+function handleDuoMessage(raw, meta){
   let msg;
   try { msg = JSON.parse(raw); } catch(e){ return; }
+  if (!msg || typeof msg.t !== "string") return;
+  if (!meta) meta = { from: duoRole === "host" ? "guest" : "host", id: null };
+  const key = senderKey(meta);
   if (msg.t === "profile" && msg.p){
-    partnerProfile = msg.p;
+    /* perfil vale de qualquer um da sala, guardado por remetente */
+    roomProfiles.set(key, { p: msg.p, role: meta.from });
+    partnerProfile = roomProfiles.values().next().value.p;
     refreshProfile();
     return;
   }
+  if (msg.t === "profile-req"){ sendProfile(); return; }
   if (msg.t === "caught"){
-    if (partnerProfile) partnerProfile.catches = msg.catches | 0;
-    setDuoActivity("Teu parceiro foi pego no autoclick! Marquinha no perfil dele.");
-    toast("Parceiro pego no autoclick!", "Os cliques dele pararam de contar. Joga na mão igual homem.");
+    /* convidado só aceita o aviso vindo do host; a marquinha de outro
+       convidado chega pelo perfil dele, que vale de qualquer um */
+    if (duoRole === "guest" && meta.from !== "host") return;
+    const entry = roomProfiles.get(key);
+    if (entry) entry.p.catches = msg.catches | 0;
+    const name = msg.name || profileNameOf(key);
+    setDuoActivity(name + " foi pego no autoclick! Marquinha no perfil dele.");
+    toast(name + " pego no autoclick!", "Os cliques dele pararam de contar. Joga na mão igual homem.");
     refreshProfile();
     return;
   }
   if (msg.t === "caughtBlock"){
+    /* bloqueio só vale vindo do host. O servidor espalha pra sala toda
+       e o convidado não sabe o próprio id, então com mais de um
+       convidado ele não se bloqueia pelo aviso dos outros — o host já
+       ignora os cliques do bloqueado do lado dele. */
+    if (duoRole !== "guest" || meta.from !== "host") return;
+    if (msg.target != null && playerCount > 2) return;
     if (Date.now() >= blockUntil) triggerCatch(Math.max(5, Math.min(120, msg.seconds | 0)));
     return;
   }
   if (duoRole === "host"){
-    if (msg.t === "hello"){ sendSnapshot(true); }
-    else if (msg.t === "click"){
-      const nowMs = Date.now();
-      if (nowMs < partnerBlockUntil) return;
-      partnerClickTimes.push(nowMs);
-      if (looksLikeAutoclick(partnerClickTimes, nowMs)){
-        partnerCatchesSeen++;
-        const secs = partnerCatchesSeen >= 2 ? 60 : 15;
-        partnerBlockUntil = nowMs + secs * 1000;
-        partnerClickTimes = [];
-        combo = 0; updateCombo();
-        sendDuo({ t: "caughtBlock", seconds: secs });
-        setDuoActivity("Teu parceiro foi pego no autoclick! Cliques dele bloqueados por " + secs + "s.");
-        toast("Parceiro pego no autoclick!", "Ô espertinho... os cliques dele pararam de contar.");
-        return;
+    if (meta.from !== "guest") return;
+    lastActorName = profileNameOf(key);
+    try {
+      if (msg.t === "hello"){ sendSnapshot(true); sendProfile(); }
+      else if (msg.t === "click"){
+        const nowMs = Date.now();
+        let anti = guestAnti.get(key);
+        if (!anti){
+          anti = { times: [], blockUntil: 0, catchesSeen: 0 };
+          guestAnti.set(key, anti);
+        }
+        if (nowMs < anti.blockUntil) return;
+        anti.times.push(nowMs);
+        if (looksLikeAutoclick(anti.times, nowMs)){
+          anti.catchesSeen++;
+          const secs = anti.catchesSeen >= 2 ? 60 : 15;
+          anti.blockUntil = nowMs + secs * 1000;
+          anti.times = [];
+          combo = 0; updateCombo();
+          sendDuo({ t: "caughtBlock", seconds: secs,
+                    target: meta.id != null ? meta.id : key, name: lastActorName });
+          setDuoActivity(lastActorName + " foi pego no autoclick! Cliques dele bloqueados por " + secs + "s.");
+          toast(lastActorName + " pego no autoclick!", "Ô espertinho... os cliques dele pararam de contar.");
+          return;
+        }
+        const { gain, crit } = applyClickGain(true);
+        partnerClickFx(gain, crit, msg.dx || 0, lastActorName);
+        sendDuo({ t: "fx", gain: [gain.m, gain.e], crit, dx: msg.dx || 0,
+                  self: true, by: key, name: lastActorName });
+        refreshHeader(); sendSnapshot();
       }
-      const { gain, crit } = applyClickGain(true);
-      partnerClickFx(gain, crit, msg.dx || 0);
-      sendDuo({ t: "fx", gain: [gain.m, gain.e], crit, dx: msg.dx || 0, self: true });
-      refreshHeader(); sendSnapshot();
-    }
-    else if (msg.t === "buyGen" && GENS[msg.i]){
-      buyGen(msg.i, Math.max(1, Math.min(100000, msg.qty | 0)), true);
-      setDuoActivity("Parceiro comprou " + GENS[msg.i].name + ".");
-    }
-    else if (msg.t === "buyUp"){
-      const u = UPGRADES.find(x => x.id === msg.id);
-      if (u){ buyUpgrade(u, true); setDuoActivity("Parceiro comprou o upgrade " + u.name + "."); }
-    }
-    else if (msg.t === "eventClaim"){
-      claimEvent(true);
-      setDuoActivity("Parceiro pegou o evento pra vocês dois.");
-    }
-    else if (msg.t === "prestige"){
-      setDuoActivity("Parceiro pediu o prestígio. Tudo zerado, bônus maior!");
-      doPrestige(true);
-    }
-    else if (msg.t === "world"){
-      selectWorld(msg.id, true);
-      setDuoActivity("Parceiro trocou o mundo do planeta.");
+      else if (msg.t === "buyGen" && GENS[msg.i]){
+        buyGen(msg.i, Math.max(1, Math.min(100000, msg.qty | 0)), true);
+        setDuoActivity(lastActorName + " comprou " + GENS[msg.i].name + ".");
+      }
+      else if (msg.t === "buyUp"){
+        const u = UPGRADES.find(x => x.id === msg.id);
+        if (u){ buyUpgrade(u, true); setDuoActivity(lastActorName + " comprou o upgrade " + u.name + "."); }
+      }
+      else if (msg.t === "eventClaim"){
+        claimEvent(true);
+        setDuoActivity(lastActorName + " pegou o evento pra todo mundo.");
+      }
+      else if (msg.t === "prestige"){
+        setDuoActivity(lastActorName + " pediu o prestígio. Tudo zerado, bônus maior!");
+        doPrestige(true);
+      }
+      else if (msg.t === "world"){
+        selectWorld(msg.id, true);
+        setDuoActivity(lastActorName + " trocou o mundo do planeta.");
+      }
+    } finally {
+      lastActorName = "";
     }
   } else if (duoRole === "guest"){
+    /* convidado ignora ação de outro convidado: estado, efeito e aviso
+       só valem vindos do host (perfil já foi tratado acima) */
+    if (meta.from !== "host") return;
     if (msg.t === "snap") applySnapshot(msg);
     else if (msg.t === "fx"){
       const gain = bnNorm(msg.gain[0], msg.gain[1]);
-      if (msg.self){
+      const mine = msg.self && msg.by !== "host" &&
+        (!msg.name || msg.name === P.name);
+      if (mine){
         /* confirmação do próprio clique: só interessa o crítico */
         if (msg.crit){
           const r = orbZone.getBoundingClientRect();
@@ -2211,7 +2346,7 @@ function handleDuoMessage(raw){
           if (navigator.vibrate) navigator.vibrate(35);
         }
       } else {
-        partnerClickFx(gain, msg.crit, msg.dx || 0);
+        partnerClickFx(gain, msg.crit, msg.dx || 0, msg.name);
         duoClicksSession++;
       }
     }
@@ -2243,7 +2378,39 @@ function myProfile(){
   };
 }
 function sendProfile(){
-  if (duoConnected) sendDuo({ t: "profile", p: myProfile() });
+  if (duoConnected || duoRole === "host") sendDuo({ t: "profile", p: myProfile() });
+}
+function playerCardHTML(pp, roleLabel){
+  const name = String(pp.name || "Parceiro");
+  return '<div class="profilecard compact">' +
+    '<div class="bigavatar partner">' + escHtml((name.trim()[0] || "?").toUpperCase()) + "</div>" +
+    '<div style="font-family:\'Baloo 2\',sans-serif;font-size:21px;font-weight:800">' + escHtml(name) + "</div>" +
+    '<span class="playerrole">' + escHtml(roleLabel) + "</span>" +
+    '<p class="profiletitle">' + escHtml(profileTitle(pp.stage | 0, pp.prestige | 0)) + "</p>" +
+    '<div class="badges">' + badgesHTML(pp.catches | 0, pp.prestige | 0, pp.finish | 0) + "</div>" +
+    '<div class="statgrid" style="text-align:left">' +
+    '<div class="statbox"><b>' + fmtInt(pp.clicks || 0) + '</b><small>cliques</small></div>' +
+    '<div class="statbox"><b>' + fmtDuration(pp.time || 0) + '</b><small>tempo jogado</small></div>' +
+    '<div class="statbox"><b>' + (pp.finish ? fmtDuration(pp.finish) : "ainda não zerou") + '</b><small>tempo pra zerar</small></div>' +
+    '<div class="statbox"><b>' + fmtInt(pp.prestige || 0) +
+      (pp.stars ? " (" + fmtInt(pp.stars) + " estrelas)" : "") + '</b><small>prestígios</small></div>' +
+    '<div class="statbox"><b>Etapa ' + ((pp.stage | 0) + 1) + " • " + escHtml(pp.stageName || "") + '</b><small>etapa</small></div>' +
+    '<div class="statbox"><b>' + fmtInt(pp.catches || 0) + '</b><small>pego no autoclick</small></div>' +
+    "</div></div>";
+}
+function renderPlayersList(mine){
+  const list = $("playersList");
+  if (!list) return;
+  if (!duoConnected){ list.innerHTML = ""; return; }
+  let h = playerCardHTML(mine,
+    duoRole === "host" ? "Você • criou a sala" : "Você • convidado");
+  const entries = Array.from(roomProfiles.values())
+    .sort((a, b) => (a.role === "host" ? 0 : 1) - (b.role === "host" ? 0 : 1));
+  for (const e of entries)
+    h += playerCardHTML(e.p, e.role === "host" ? "Criou a sala" : "Convidado");
+  if (!entries.length)
+    h += '<div class="empty">Esperando os perfis dos parceiros chegarem...</div>';
+  list.innerHTML = h;
 }
 function badgesHTML(catches, prestige, finish){
   let h = "";
@@ -2266,10 +2433,10 @@ function refreshProfile(){
   $("pfPrestige").textContent = fmtInt(mine.prestige) + (S.stars ? " (" + fmtInt(S.stars) + " estrelas)" : "");
   $("pfStage").textContent = "Etapa " + (mine.stage + 1) + " • " + mine.stageName;
   $("pfCatches").textContent = fmtInt(mine.catches);
-  $("partnerLine").textContent = duoConnected && partnerProfile
-    ? "Teu parceiro " + partnerProfile.name + " está vendo este perfil agora. O dele está na aba Duo."
-    : duoConnected ? "Duo ativo: teu parceiro vê este perfil e você vê o dele na aba Duo."
-    : "Jogando em dupla, teu parceiro vê este perfil e você vê o dele.";
+  $("partnerLine").textContent = duoConnected
+    ? "Trio ativo com " + playerCount + " de " + ROOM_CAPACITY +
+      " jogadores: teus parceiros veem este perfil e você vê o deles na aba Trio."
+    : "Jogando em trio, teus parceiros veem este perfil e você vê o deles.";
   const gain = prestigeGain();
   $("prestigeStars").textContent = fmtInt(S.stars) + (S.stars === 1 ? " estrela" : " estrelas") +
     " • bônus x" + prestigeMult().toFixed(2).replace(".", ",").replace(/,?0+$/, "");
@@ -2283,19 +2450,7 @@ function refreshProfile(){
     btn.disabled = gain <= 0;
     btn.textContent = gain > 0 ? "Fazer prestígio e ganhar +" + gain + " estrelas" : "Prestígio ainda bloqueado";
   }
-  if (partnerProfile){
-    const pp = partnerProfile;
-    $("ppAvatar").textContent = (String(pp.name || "?").trim()[0] || "?").toUpperCase();
-    $("ppName").textContent = pp.name || "Parceiro";
-    $("ppTitle").textContent = profileTitle(pp.stage | 0, pp.prestige | 0);
-    $("ppBadges").innerHTML = badgesHTML(pp.catches | 0, pp.prestige | 0, pp.finish | 0);
-    $("ppClicks").textContent = fmtInt(pp.clicks || 0);
-    $("ppTime").textContent = fmtDuration(pp.time || 0);
-    $("ppFinish").textContent = pp.finish ? fmtDuration(pp.finish) : "ainda não zerou";
-    $("ppPrestige").textContent = fmtInt(pp.prestige || 0) + (pp.stars ? " (" + fmtInt(pp.stars) + " estrelas)" : "");
-    $("ppStage").textContent = "Etapa " + ((pp.stage | 0) + 1) + " • " + (pp.stageName || "");
-    $("ppCatches").textContent = fmtInt(pp.catches || 0);
-  }
+  renderPlayersList(mine);
 }
 $("profileName").addEventListener("input", e => {
   P.name = e.target.value.trim() || "Jogador";
@@ -2332,7 +2487,7 @@ function doPrestige(fromPartner){
   toast("PRESTÍGIO " + S.prestige + "!", "+" + gain + " estrelas • bônus permanente x" +
     prestigeMult().toFixed(2).replace(".", ",") + ". Tudo zerado, bora de novo mais forte!");
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "act", text: "Prestígio feito! Tudo zerado, bônus permanente maior.",
+    sendDuo({ t: "act", text: "Prestígio feito por " + (lastActorName || P.name) + "! Tudo zerado, bônus permanente maior.",
       toast: "PRESTÍGIO " + S.prestige + "!", sub: "+" + gain + " estrelas. Tudo zerado, bora de novo mais forte!" });
     sendSnapshot(true); sendProfile();
   }
@@ -2349,7 +2504,7 @@ $("prestigeBtn").addEventListener("click", () => {
   clearTimeout(prestigeTimer); prestigeArmed = false;
   if (duoConnected && duoRole === "guest"){
     sendDuo({ t: "prestige" });
-    toast("Prestígio pedido", "O império é da sala: o prestígio já vai acontecer pros dois.");
+    toast("Prestígio pedido", "O império é da sala: o prestígio já vai acontecer pra todo mundo.");
     refreshProfile();
     return;
   }
@@ -2384,7 +2539,7 @@ function selectWorld(id, fromPartner){
   sndBuy();
   toast("Mundo: " + w.name, w.desc);
   if (duoConnected && duoRole === "host"){
-    sendDuo({ t: "act", text: "Parceiro trocou o mundo pra " + w.name + ".", toast: "Mundo: " + w.name, sub: w.desc });
+    sendDuo({ t: "act", text: (lastActorName || P.name) + " trocou o mundo pra " + w.name + ".", toast: "Mundo: " + w.name, sub: w.desc });
     sendSnapshot(true);
   }
 }
@@ -2410,7 +2565,7 @@ $("musicBtn").addEventListener("click", toggleMusic);
 $("musicPlayBtn").addEventListener("click", toggleMusic);
 if (musicEl){ musicEl.addEventListener("play", refreshMusicBtns); musicEl.addEventListener("pause", refreshMusicBtns); }
 
-/* ================= duo: código da sala ================= */
+/* ================= trio: código da sala ================= */
 const PEER_PREFIX = "clique-do-universo-";
 const peerIdFor = code => PEER_PREFIX + code;
 const formatCode = code => code.slice(0, 3) + " " + code.slice(3);
@@ -2426,11 +2581,11 @@ function setJoinBtn(busy){
   btn.disabled = busy;
   btn.textContent = busy ? "Entrando na sala..." : "Entrar na sala";
 }
-/* Ligacao robusta, pensada pro Safari do iPhone: usa a configuracao
-   padrao da biblioteca embutida, com tentativas automaticas, espera
-   entre elas e erro explicado pelo motivo certo. O protocolo com o
-   parceiro nao muda: mesmo prefixo de codigo, mesmo metadata,
-   mesmas mensagens. */
+/* Ligacao direta reserva (PeerJS), pensada pro Safari do iPhone: usa a
+   configuracao padrao da biblioteca embutida, com tentativas
+   automaticas, espera entre elas e erro explicado pelo motivo certo.
+   Esse modo reserva e so pra 2 jogadores; a sala de ate 4 roda pelo
+   servidor. Mesmo prefixo de codigo, mesmo metadata, mesmas mensagens. */
 const PEER_OPTS = { debug: 0 };
 const BROKER_ERRS = ["network", "server-error", "socket-error", "socket-closed", "disconnected"];
 function setupConn(conn, onFailBeforeOpen){
@@ -2441,15 +2596,16 @@ function setupConn(conn, onFailBeforeOpen){
     duoTransport = "peer";
     relayIntent = null;
     closeRelaySocket();
-    onDuoOpen();
+    onDuoOpen(2);   /* reserva direta: só 2 jogadores */
   });
   conn.on("data", data => {
-    if (dc === conn) handleDuoMessage(typeof data === "string" ? data : JSON.stringify(data));
+    if (dc === conn) handleDuoMessage(typeof data === "string" ? data : JSON.stringify(data),
+      { from: duoRole === "host" ? "guest" : "host", id: null });
   });
   conn.on("close", () => {
     if (dc !== conn) return;
     if (iceGrace) clearTimeout(iceGrace);
-    if (duoConnected && duoRole === "host") partnerLeft();
+    if (duoConnected && duoRole === "host") peerLeftRoom(1);
     else if (duoConnected) onDuoClosed();
     else if (onFailBeforeOpen) onFailBeforeOpen("closed");
     else if (duoRole === "guest")
@@ -2471,31 +2627,35 @@ function setupConn(conn, onFailBeforeOpen){
     }
     if (state !== "failed") return;
     if (iceGrace) clearTimeout(iceGrace);
-    if (duoConnected && duoRole === "host") partnerLeft();
+    if (duoConnected && duoRole === "host") peerLeftRoom(1);
     else if (duoConnected)
-      onDuoClosed("A ligação caiu. Pede pro parceiro criar a sala de novo.");
+      onDuoClosed("A ligação caiu. Pede pra quem criou a sala criar de novo.");
     else if (onFailBeforeOpen) onFailBeforeOpen("ice");
     else if (duoRole === "guest")
-      failJoin("Não conseguiu ligar", "A rede de um dos dois bloqueou a ligação direta. Tentem de novo, ou um dos dois troca de Wi-Fi pros dados móveis (ou o contrário).");
+      failJoin("Não conseguiu ligar", "A rede de um dos dois bloqueou a ligação direta reserva. Tentem de novo, ou um dos dois troca de Wi-Fi pros dados móveis (ou o contrário).");
     else { try { conn.close(); } catch(e){} dc = null; }
   });
 }
-/* ================= duo: servidor proprio (principal) =================
-   O Duo liga primeiro no servidor do jogo (o mesmo do APK): ele
-   repassa as mensagens entre os dois celulares, entao funciona em
-   qualquer rede, inclusive no navegador de dentro do WhatsApp, onde
-   a ligacao direta celular-celular costuma ser barrada. O servidor
-   dorme quando ninguem usa e leva ate ~1 minuto pra acordar: o jogo
-   tenta de novo sozinho nesse tempo e, se ele nao responder mesmo,
-   cai pra ligacao direta (PeerJS) com o mesmo codigo de 6 numeros.
-   Protocolo: {t:"create"} -> {t:"created",code};
-   {t:"join",code} -> {t:"joined",code} (host recebe
-   {t:"peer-joined"}; saida vira {t:"peer-left"});
-   mensagens do jogo vao embrulhadas em {t:"msg",data:...};
-   erro vem como {t:"error",code,message}. */
+/* ================= trio: servidor proprio (principal) =================
+   O Trio liga primeiro no servidor do jogo (o mesmo do APK): ele
+   repassa as mensagens pra todo mundo da sala (ate 4 jogadores),
+   entao funciona em qualquer rede, inclusive no navegador de dentro
+   do WhatsApp, onde a ligacao direta celular-celular costuma ser
+   barrada. O servidor dorme quando ninguem usa e leva ate ~1 minuto
+   pra acordar: o jogo tenta de novo sozinho nesse tempo e, se ele nao
+   responder mesmo, cai pra ligacao direta (PeerJS, reserva pra
+   2 jogadores) com o mesmo codigo de 6 numeros.
+   Protocolo: {t:"create"} -> {t:"room",code,count:1,capacity:4,host:true};
+   {t:"join",code} -> {t:"joined",code,count,capacity:4,host:false}
+   (quem ja estava recebe {t:"peer-joined",count});
+   mensagens do jogo vao embrulhadas em {t:"msg",data:...} e chegam
+   como {t:"msg",data,from:"host"|"guest",id:<quem mandou>};
+   convidado que sai vira {t:"peer-left",count} pros outros;
+   host que sai vira {t:"host-left"} e o servidor fecha os convidados;
+   erro vem como {t:"error",reason:"room-not-found"|"room-full"}. */
 function relayEndpoint(){
   /* mesma origem da pagina: quem abre o jogo pelo servidor ja liga
-     no Duo dele, sem endereco fixo no codigo */
+     no Trio dele, sem endereco fixo no codigo */
   if (location.host)
     return (location.protocol === "https:" ? "wss://" : "ws://") + location.host;
   var host = ["clique", "universo", "server"].join("-") + "." + ["onrender", "com"].join(".");
@@ -2533,7 +2693,7 @@ function startRelayCreate(){
   relayStartedAt = Date.now();
   relayDeadline = relayStartedAt + 65000;
   relayAttempt = 0; relayEstablished = false;
-  setDuoStatus("wait", "Criando a sala no servidor do Duo...");
+  setDuoStatus("wait", "Criando a sala no servidor do Trio...");
   relayConnect();
 }
 function startRelayJoin(code){
@@ -2595,11 +2755,11 @@ function relayRetryOrFallback(){
     var waited = Math.round((Date.now() - relayStartedAt) / 1000);
     if (waited < 8){
       setDuoStatus("wait", relayIntent.kind === "create"
-        ? "Criando a sala no servidor do Duo..."
+        ? "Criando a sala no servidor do Trio..."
         : "Entrando na sala " + formatCode(relayIntent.code) + "...");
     } else {
       setDuoStatus("wait", "Acordando o servidor... pode levar até 1 minuto");
-      setDuoHint("O servidor do Duo dorme quando ninguém usa. Ele já está acordando: espera um pouquinho, sem fechar a tela, que a sala liga sozinha.");
+      setDuoHint("O servidor do Trio dorme quando ninguém usa. Ele já está acordando: espera um pouquinho, sem fechar a tela, que a sala liga sozinha.");
     }
     var delay = Math.min(2000 + relayAttempt * 700, 6000);
     relayRetryTimer = setTimeout(() => { if (relayIntent && duoRole) relayConnect(); }, delay);
@@ -2614,21 +2774,21 @@ function relayFallbackToPeer(){
   setDuoHint("");
   if (!window.Peer){
     if (intent && intent.kind === "join"){
-      failJoin("Servidor do Duo não respondeu", "Espera um minuto e tenta entrar de novo.");
+      failJoin("Servidor do Trio não respondeu", "Espera um minuto e tenta entrar de novo.");
     } else {
       duoBusy = false; duoRole = null; duoTransport = null;
       resetRoomUI(); refreshDuoUI();
       setDuoStatus("", "Jogando sozinho");
-      setDuoHint("Servidor do Duo não respondeu: espera um minuto e toca em Criar sala de novo.");
+      setDuoHint("Servidor do Trio não respondeu: espera um minuto e toca em Criar sala de novo.");
       toast("Não deu pra criar a sala", "Espera um minuto e tenta de novo.");
     }
     return;
   }
   if (intent && intent.kind === "join"){
-    setDuoStatus("wait", "Modo reserva: tentando a ligação direta com o parceiro...");
+    setDuoStatus("wait", "Modo reserva (2 jogadores): tentando a ligação direta...");
     attemptJoin(intent.code, 1);
   } else {
-    setDuoStatus("wait", "Modo reserva: criando a sala pela ligação direta...");
+    setDuoStatus("wait", "Modo reserva (2 jogadores): criando a sala pela ligação direta...");
     registerRoom(roomCode || randomCode(), 1);
   }
 }
@@ -2645,7 +2805,8 @@ function relayDropped(){
   relayStartedAt = Date.now();
   relayDeadline = relayStartedAt + 45000;
   relayAttempt = 0;
-  recalc(); refreshHeader();
+  clearRoomPlayers(); refreshProfile();
+  recalc(); refreshHeader(); refreshDuoUI();
   setDuoStatus("wait", wasConnected ? "Ligação caiu • religando..." : "Sala aberta • religando no servidor...");
   relayRetryOrFallback();
 }
@@ -2655,62 +2816,91 @@ function relayOnMessage(msg){
   if (t === "pong") return;
   if (t === "msg"){
     if (!duoConnected){ duoTransport = "relay"; relayEstablished = true; onDuoOpen(); }
-    handleDuoMessage(typeof msg.data === "string" ? msg.data : JSON.stringify(msg.data || {}));
+    handleDuoMessage(typeof msg.data === "string" ? msg.data : JSON.stringify(msg.data || {}),
+      { from: msg.from === "host" ? "host" : "guest", id: msg.id != null ? msg.id : null });
     return;
   }
-  if (t === "room" || t === "created" || t === "room_created"){
+  if (t === "room" || t === "created"){
     relayEstablished = true;
+    duoTransport = "relay";
     var code = String(msg.code || roomCode || "");
     if (duoRole === "host"){
       var prevCode = roomCode;
       duoBusy = false;
       if (code) showRoomCode(code);
+      playerCount = typeof msg.count === "number"
+        ? Math.max(1, Math.min(ROOM_CAPACITY, msg.count | 0)) : 1;
       setDuoHint("");
       if (duoResume){
         duoResume = false;
-        partnerProfile = null; refreshProfile();
-        refreshDuoUI();
-        setDuoStatus("wait", "Sala aberta • esperando o parceiro voltar");
+        clearRoomPlayers();
+        playerCount = 1;
+        refreshProfile(); refreshDuoUI();
+        setDuoStatus("wait", "Sala aberta • esperando os parceiros voltarem (1 de " + ROOM_CAPACITY + ")");
         toast(code && prevCode && code !== prevCode ? "Sala religada com código novo" : "Sala religada",
           code && prevCode && code !== prevCode
-            ? "Manda o código " + formatCode(code) + " pro parceiro entrar de novo."
-            : "Esperando o parceiro voltar pra sala.");
+            ? "Manda o código " + formatCode(code) + " pros parceiros entrarem de novo."
+            : "Esperando os parceiros voltarem pra sala.");
       } else if (!duoConnected){
-        setDuoStatus("wait", "Sala aberta • esperando o parceiro");
-        if (!prevCode) toast("Sala criada!", "Manda o código " + formatCode(roomCode) + " pro seu parceiro.");
-        else if (code && code !== prevCode) toast("Código novo da sala", "Manda o código " + formatCode(code) + " pro parceiro.");
+        refreshDuoUI();
+        setDuoStatus("wait", "Sala aberta • esperando os parceiros (" +
+          playerCount + " de " + ROOM_CAPACITY + ")");
+        if (!prevCode) toast("Sala criada!", "Manda o código " + formatCode(roomCode) +
+          " pros parceiros. Cabe até " + ROOM_CAPACITY + " na sala.");
+        else if (code && code !== prevCode) toast("Código novo da sala", "Manda o código " + formatCode(code) + " pros parceiros.");
       }
       registerPeerBackup(roomCode);
     } else if (duoRole === "guest"){
       if (code) roomCode = code;
-      duoTransport = "relay";
-      if (!duoConnected) onDuoOpen();
+      if (!duoConnected) onDuoOpen(msg.count);
     }
     return;
   }
-  if (["joined", "peer-joined", "paired", "peer_joined", "partner_joined", "guest_joined", "partner", "peer", "ready", "connected"].indexOf(t) >= 0){
+  if (t === "joined"){
     relayEstablished = true;
     duoTransport = "relay";
     if (msg.code && duoRole === "guest") roomCode = String(msg.code);
-    if (!duoConnected) onDuoOpen();
+    if (!duoConnected) onDuoOpen(msg.count);
+    else if (typeof msg.count === "number"){
+      playerCount = Math.max(1, Math.min(ROOM_CAPACITY, msg.count | 0));
+      recalc(); refreshHeader(); refreshDuoUI();
+    }
     return;
   }
-  if (["peer-left", "peer_left", "partner_left", "left", "peer_disconnected", "partner_disconnected"].indexOf(t) >= 0){
+  if (t === "peer-joined"){
+    relayEstablished = true;
+    duoTransport = "relay";
+    onPeerJoined(msg.count);
+    return;
+  }
+  if (t === "peer-left"){
     if (!duoConnected) return;
-    if (duoRole === "host") partnerLeft();
-    else onDuoClosed("Seu parceiro saiu da sala. Você continua do mesmo ponto.");
+    if (duoRole === "guest" && typeof msg.count === "number" && msg.count <= 1){
+      relayIntent = null;
+      closeRelaySocket();
+      onDuoClosed("Quem criou a sala saiu, então a sala fechou. Você continua do mesmo ponto, sem perder nada.", "Sala fechada");
+      return;
+    }
+    peerLeftRoom(msg.count);
+    return;
+  }
+  if (t === "host-left"){
+    /* quem criou saiu: a sala acabou e o servidor fecha esta conexão */
+    relayIntent = null;
+    closeRelaySocket();
+    onDuoClosed("Quem criou a sala saiu, então a sala fechou. Você continua do mesmo ponto, sem perder nada.", "Sala fechada");
     return;
   }
   if (t === "error"){
-    var reason = String(msg.code || msg.reason || msg.message || "").toLowerCase();
+    var reason = String(msg.reason || msg.code || msg.message || "").toLowerCase();
     if (duoRole === "guest" && !duoConnected){
       if (reason.indexOf("room-full") >= 0 || reason.indexOf("full") >= 0 || reason.indexOf("lotada") >= 0 || reason.indexOf("cheia") >= 0){
         relayIntent = null;
         closeRelaySocket();
-        failJoin("Sala cheia", "Essa sala já tem dois jogadores. Pede pro parceiro criar outra sala.");
+        failJoin("Sala cheia", "Essa sala já tem " + ROOM_CAPACITY + " jogadores. Pede pra criarem outra sala.");
         return;
       }
-      /* a sala nao esta no servidor: o parceiro pode estar na
+      /* a sala nao esta no servidor: quem criou pode estar na
          ligacao direta (reserva ou versao antiga) com o mesmo codigo */
       relayFallbackToPeer();
       return;
@@ -2719,8 +2909,8 @@ function relayOnMessage(msg){
   }
 }
 /* quem cria a sala tambem fica alcancavel pela ligacao direta com o
-   mesmo codigo, em silencio: se o parceiro nao alcancar o servidor,
-   ele ainda entra por aqui */
+   mesmo codigo, em silencio: se um parceiro nao alcancar o servidor,
+   ele ainda entra por aqui (reserva pra 2 jogadores) */
 function registerPeerBackup(code){
   if (!window.Peer || !code || peerObj) return;
   try {
@@ -2745,7 +2935,7 @@ function createRoom(){
   if (duoBusy || duoConnected) return;
   if (navigator.onLine === false){
     setDuoHint("Sem internet neste celular: liga o Wi-Fi ou os dados móveis e toca em Criar sala de novo.");
-    toast("Sem internet", "Pra jogar em dupla os dois precisam de internet.");
+    toast("Sem internet", "Pra jogar em trio todo mundo precisa de internet.");
     return;
   }
   duoBusy = true;
@@ -2774,8 +2964,8 @@ function registerRoom(code, attempt){
     duoBusy = false;
     showRoomCode(code);
     setDuoHint("");
-    setDuoStatus("wait", "Sala aberta • esperando o parceiro");
-    toast("Sala criada!", "Manda o código " + formatCode(code) + " pro seu parceiro.");
+    setDuoStatus("wait", "Sala aberta (modo reserva, 2 jogadores) • esperando o parceiro");
+    toast("Sala criada!", "Manda o código " + formatCode(code) + " pro parceiro. Modo reserva: só 2 jogadores.");
   });
   peer.on("connection", conn => {
     if (peerObj !== peer) return;
@@ -2836,7 +3026,7 @@ function retryOrFailRoom(code, attempt, kind){
   resetRoomUI();
   setDuoStatus("", "Jogando sozinho");
   const msg = kind === "broker"
-    ? "Não deu pra falar com o servidor que apresenta os dois celulares. A internet pode estar ligada, mas essa ligação foi bloqueada ou caiu. Espera uns segundos e toca em Criar sala de novo; se repetir, troca de rede (Wi-Fi <-> dados móveis)."
+    ? "Não deu pra falar com o servidor que apresenta os celulares. A internet pode estar ligada, mas essa ligação foi bloqueada ou caiu. Espera uns segundos e toca em Criar sala de novo; se repetir, troca de rede (Wi-Fi <-> dados móveis)."
     : "Tenta criar a sala de novo daqui a pouco.";
   setDuoHint("Não deu pra criar a sala: " + msg);
   toast("Não deu pra criar a sala", msg);
@@ -2845,13 +3035,13 @@ function joinRoom(){
   if (duoBusy || duoConnected) return;
   const code = $("joinCode").value.replace(/\D/g, "");
   if (code.length !== 6){
-    toast("Código incompleto", "Digita os 6 números que seu parceiro te mandou.");
+    toast("Código incompleto", "Digita os 6 números que quem criou a sala te mandou.");
     $("joinCode").focus();
     return;
   }
   if (navigator.onLine === false){
     setDuoHint("Sem internet neste celular: liga o Wi-Fi ou os dados móveis e toca em Entrar na sala de novo.");
-    toast("Sem internet", "Pra jogar em dupla os dois precisam de internet.");
+    toast("Sem internet", "Pra jogar em trio todo mundo precisa de internet.");
     return;
   }
   duoBusy = true;
@@ -2894,18 +3084,18 @@ function attemptJoin(code, attempt){
       return;
     }
     if (kind === "notfound")
-      failJoin("Sala não encontrada", "O servidor respondeu, mas não existe sala aberta com o código " + formatCode(code) + ". Confere os 6 números e se seu parceiro já criou a sala e está com ela aberta na tela.");
+      failJoin("Sala não encontrada", "O servidor respondeu, mas não existe sala aberta com o código " + formatCode(code) + ". Confere os 6 números e se quem criou já abriu a sala e está com ela aberta na tela.");
     else if (kind === "broker")
-      failJoin("Servidor da sala não respondeu", "A internet pode estar ligada, mas a ligação com o servidor que apresenta os dois celulares foi bloqueada ou caiu. Espera uns segundos e tenta de novo; se repetir, troca de rede (Wi-Fi <-> dados móveis).");
+      failJoin("Servidor da sala não respondeu", "A internet pode estar ligada, mas a ligação com o servidor que apresenta os celulares foi bloqueada ou caiu. Espera uns segundos e tenta de novo; se repetir, troca de rede (Wi-Fi <-> dados móveis).");
     else if (kind === "ice")
-      failJoin("Ligação entre os celulares bloqueada", "A sala foi achada, mas a rede de um dos dois barrou a ligação direta e o caminho reserva também não passou. Tentem de novo; se repetir, um dos dois troca de rede (Wi-Fi <-> dados móveis).");
+      failJoin("Ligação entre os celulares bloqueada", "A sala foi achada, mas a rede de um dos dois barrou a ligação direta reserva. Tentem de novo; se repetir, um dos dois troca de rede (Wi-Fi <-> dados móveis).");
     else
       failJoin("Não conseguiu entrar", "Confere o código e se a sala ainda está aberta, depois tenta de novo.");
   }
   peer.on("open", () => {
     if (peerObj !== peer || settled) return;
     clearTimeout(brokerTimer);
-    setDuoStatus("wait", "Sala achada • ligando os dois celulares...");
+    setDuoStatus("wait", "Sala achada • ligando direto (modo reserva, 2 jogadores)...");
     setupConn(peer.connect(peerIdFor(code), {
       reliable: true,
       metadata: { app: "clique-do-universo" }
@@ -2955,7 +3145,7 @@ $("createRoomBtn").addEventListener("click", createRoom);
 $("cancelRoomBtn").addEventListener("click", () =>
   onDuoClosed("Você fechou a sala. Pra jogar junto, cria outra e manda o código novo.", "Sala fechada"));
 $("copyRoomBtn").addEventListener("click", () =>
-  copyText(roomCode, "Código copiado!", "Manda pro parceiro: ele digita em Entrar na sala e pronto."));
+  copyText(roomCode, "Código copiado!", "Manda pros parceiros: eles digitam em Entrar na sala e pronto. Cabe até 4."));
 $("joinRoomBtn").addEventListener("click", joinRoom);
 $("joinCode").addEventListener("input", e => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -2986,7 +3176,7 @@ function exportSave(){
 }
 function importSave(){
   if (duoConnected && duoRole === "guest"){
-    toast("Você está na sala do parceiro", "Sai da dupla pra carregar outro save.");
+    toast("Você está na sala de outro jogador", "Sai da sala pra carregar outro save.");
     return;
   }
   try{
@@ -3021,7 +3211,7 @@ $("importBtn").addEventListener("click", importSave);
 let resetArmed = false, resetTimer = null;
 $("resetBtn").addEventListener("click", () => {
   if (duoConnected && duoRole === "guest"){
-    toast("Você está na sala do parceiro", "Sai da dupla pra recomeçar o seu império.");
+    toast("Você está na sala de outro jogador", "Sai da sala pra recomeçar o seu império.");
     return;
   }
   const btn = $("resetBtn");
